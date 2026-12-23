@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import PageHead from "@/components/PageHead";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | IN THE BOX STUDIO",
@@ -14,11 +15,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="px-6 pb-32 pt-40">
-      <div className="glass mx-auto max-w-3xl rounded-3xl px-6 py-12 text-left sm:px-12">
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Privacy Policy
-        </h1>
+    <main>
+      <PageHead title="Privacy policy" />
+      <div className="container max-w-[48rem] page-body">
         <p className="mt-2 text-sm text-muted">Ultimo aggiornamento: luglio 2026</p>
 
         <div className="mt-10 space-y-8 text-muted [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:text-foreground [&_li]:mb-1 [&_p]:leading-relaxed [&_ul]:list-disc [&_ul]:pl-5">
@@ -27,7 +26,7 @@ export default function PrivacyPage() {
             <p>
               Il Titolare del trattamento dei dati raccolti tramite questo
               sito è IN THE BOX STUDIO (Marco Losso), contattabile
-              all&apos;indirizzo email{" "}
+              all’indirizzo email{" "}
               <a
                 href="mailto:intheboxstudio.smm@gmail.com"
                 className="text-accent hover:underline"
@@ -43,7 +42,7 @@ export default function PrivacyPage() {
             <p>
               Attraverso il modulo di contatto presente sul sito possono
               essere raccolti i seguenti dati personali, forniti
-              volontariamente dall&apos;utente:
+              volontariamente dall’utente:
             </p>
             <ul>
               <li>Nome e cognome</li>
@@ -54,8 +53,8 @@ export default function PrivacyPage() {
             <p>
               Il modulo di contatto non salva i dati su un server: alla
               compilazione viene aperto il client di posta elettronico
-              dell&apos;utente con un messaggio precompilato, che viene
-              inviato direttamente all&apos;indirizzo email del Titolare. Il
+              dell’utente con un messaggio precompilato, che viene
+              inviato direttamente all’indirizzo email del Titolare. Il
               sito non utilizza attualmente cookie di profilazione né
               strumenti di tracciamento di terze parti.
             </p>
@@ -66,7 +65,7 @@ export default function PrivacyPage() {
             <p>
               I dati raccolti vengono utilizzati esclusivamente per
               rispondere alle richieste di informazioni o di contatto
-              inviate dall&apos;utente, e per la gestione di eventuali
+              inviate dall’utente, e per la gestione di eventuali
               rapporti precontrattuali o contrattuali con lo stesso.
             </p>
           </section>
@@ -75,10 +74,10 @@ export default function PrivacyPage() {
             <h2>4. Base giuridica</h2>
             <p>
               Il trattamento si basa sul consenso liberamente espresso
-              dall&apos;utente nel momento in cui invia il modulo di
+              dall’utente nel momento in cui invia il modulo di
               contatto (art. 6, par. 1, lett. a, Regolamento UE 2016/679 -
-              GDPR), oppure sull&apos;esecuzione di misure precontrattuali
-              richieste dall&apos;interessato (art. 6, par. 1, lett. b).
+              GDPR), oppure sull’esecuzione di misure precontrattuali
+              richieste dall’interessato (art. 6, par. 1, lett. b).
             </p>
           </section>
 
@@ -99,23 +98,25 @@ export default function PrivacyPage() {
               I dati personali raccolti non vengono ceduti, venduti o
               comunicati a terzi per finalità commerciali. Potranno essere
               condivisi con soggetti terzi solo se strettamente necessario
-              all&apos;erogazione del servizio richiesto (ad esempio
+              all’erogazione del servizio richiesto (ad esempio
               fornitori di servizi email) e nel rispetto della normativa
               vigente.
             </p>
           </section>
 
           <section>
-            <h2>7. Diritti dell&apos;interessato</h2>
+            <h2 style={{ overflowWrap: "break-word", minWidth: 0 }}>
+              7. Diritti dell’interessato
+            </h2>
             <p>
               In qualità di interessato, hai il diritto di richiedere in
               qualsiasi momento, ai sensi degli articoli 15-22 del GDPR:
             </p>
             <ul>
-              <li>l&apos;accesso ai tuoi dati personali;</li>
+              <li>l’accesso ai tuoi dati personali;</li>
               <li>la rettifica o la cancellazione degli stessi;</li>
               <li>la limitazione del trattamento;</li>
-              <li>l&apos;opposizione al trattamento;</li>
+              <li>l’opposizione al trattamento;</li>
               <li>la portabilità dei dati.</li>
             </ul>
             <p>
@@ -127,7 +128,7 @@ export default function PrivacyPage() {
               >
                 intheboxstudio.smm@gmail.com
               </a>
-              . Hai inoltre diritto di proporre reclamo a un&apos;autorità
+              . Hai inoltre diritto di proporre reclamo a un’autorità
               di controllo (in Italia, il Garante per la protezione dei
               dati personali).
             </p>
@@ -148,7 +149,7 @@ export default function PrivacyPage() {
             <p>
               Questa informativa può essere aggiornata nel tempo. Eventuali
               modifiche saranno pubblicate su questa pagina con
-              l&apos;indicazione della data di ultimo aggiornamento.
+              l’indicazione della data di ultimo aggiornamento.
             </p>
           </section>
         </div>

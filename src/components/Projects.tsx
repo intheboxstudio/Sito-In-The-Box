@@ -1,75 +1,78 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowUpRight, MessageCircleMore } from "lucide-react";
-import SpotlightLink from "./SpotlightLink";
-
-type Project = {
-  tag: string;
-  title: string;
-  url: string;
-  linkLabel: string;
-  description: string;
-  action?: "chat";
-};
-
-const PROJECTS: Project[] = [
+const OTHER_WORK = [
   {
-    tag: "Chatbot AI su misura",
-    title: "L'assistente AI di questo sito",
-    url: "#",
-    linkLabel: "Prova la chat qui in basso a destra",
-    description:
-      "Il pallino in basso a destra su questo sito non è decorativo: è un chatbot AI vero, che conosce servizi, processo e FAQ di IN THE BOX STUDIO e risponde con il tono che ho scelto per il mio brand. Lo stesso sistema si personalizza e si addestra sui contenuti della tua azienda (prodotti, procedure, tono di voce), diventando un assistente virtuale che risponde ai tuoi clienti al posto tuo.",
-    action: "chat",
+    title: "L'assistente di questo sito",
+    kind: "Chatbot su misura",
+    where: "qui, in basso a destra",
+    line: "Conosce servizi, processo e FAQ dello studio e risponde con il tono del brand.",
+    action: "chat" as const,
+    href: "#",
   },
   {
-    tag: "Blog gestito da un agente IA",
-    title: "Parafarmacia Emy",
-    url: "https://parafarmaciaemy.it",
-    linkLabel: "parafarmaciaemy.it",
-    description:
-      "Un agente IA scrive in autonomia 3 articoli a settimana su omeopatia, naturopatia ed erboristeria, partendo dai problemi reali che le persone cercano online. Ogni articolo si chiude con il consiglio di 3 prodotti in vendita nella parafarmacia della dottoressa Emy, trasformando i contenuti in un canale di vendita costante senza lavoro editoriale manuale.",
-  },
-  {
-    tag: "Bot di analisi crypto",
     title: "Crypto Report Bot",
-    url: "https://github.com/intheboxstudio/report_crypto_bot",
-    linkLabel: "github.com/intheboxstudio/report_crypto_bot",
-    description:
-      "Un bot che si collega ai principali gruppi Telegram di news crypto, ai profili X, ai canali YouTube e ai siti di settore più autorevoli, incrociando le informazioni con l'andamento reale dei mercati. Alla fine restituisce un report chiaro su quali criptovalute conviene investire, per quanto tempo mantenere la posizione e il livello di rischio (basso, medio o alto).",
+    kind: "Bot di analisi",
+    where: "github.com/intheboxstudio",
+    line: "Incrocia gruppi Telegram, profili X e canali YouTube con l'andamento reale dei mercati.",
+    action: "link" as const,
+    href: "https://github.com/intheboxstudio/report_crypto_bot",
   },
 ];
 
 export default function Projects() {
   return (
-    <section id="progetti" className="px-6 py-16 sm:py-32">
-      <div className="mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="mb-16 max-w-2xl"
-        >
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Progetti reali
-          </h2>
-          <p className="mt-4 text-muted">
-            Non demo: sistemi in produzione, che lavorano ogni giorno dentro
-            un&apos;azienda vera.
-          </p>
-        </motion.div>
+    <section id="progetti" className="bg-paper-2 py-[var(--section-gap-s)]">
+      <div className="container">
+        <h2>Sistemi in produzione, non demo.</h2>
 
-        <div className="grid grid-cols-1 gap-5">
-          {PROJECTS.map((project, i) => {
-            const isChat = project.action === "chat";
-            const Icon = isChat ? MessageCircleMore : ArrowUpRight;
-            return (
-              <SpotlightLink
-                key={project.title}
-                href={project.url}
-                {...(isChat
+        <article className="mt-2xl grid gap-xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
+          <div>
+            <h3 className="text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.1]">
+              Parafarmacia Emy
+            </h3>
+            <p className="mt-md max-w-[56ch] text-ink-2">
+              Un agente cerca online i problemi reali su cui la gente fa
+              domande, studia le fonti, scrive l’articolo con la sua
+              immagine e lo pubblica. Tre volte a settimana, da mesi, senza che
+              nessuno in farmacia apra un editor. Ogni pezzo si chiude con tre
+              prodotti in vendita al banco.
+            </p>
+            <a
+              href="https://parafarmaciaemy.it"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn--quiet mt-lg whitespace-nowrap"
+            >
+              Leggi quello che ha scritto
+            </a>
+          </div>
+
+          <dl className="border-t border-rule lg:mt-sm">
+            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
+              <dt className="text-muted">Cosa fa</dt>
+              <dd className="text-right text-ink-2">Blog scritto da un agente</dd>
+            </div>
+            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
+              <dt className="text-muted">Ritmo</dt>
+              <dd className="num text-right text-ink-2">3 articoli a settimana</dd>
+            </div>
+            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
+              <dt className="text-muted">Lavoro umano</dt>
+              <dd className="text-right text-ink-2">Nessuno, dopo l’avvio</dd>
+            </div>
+            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
+              <dt className="text-muted">Dove</dt>
+              <dd className="text-right text-ink-2">parafarmaciaemy.it</dd>
+            </div>
+          </dl>
+        </article>
+
+        <ul className="mt-2xl border-t border-rule">
+          {OTHER_WORK.map((work) => (
+            <li key={work.title} className="border-b border-rule">
+              <a
+                href={work.href}
+                {...(work.action === "chat"
                   ? {
                       onClick: (e: React.MouseEvent) => {
                         e.preventDefault();
@@ -77,31 +80,15 @@ export default function Projects() {
                       },
                     }
                   : { target: "_blank", rel: "noopener noreferrer" })}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.5, delay: i * 0.05 }}
-                whileHover={{ y: -4 }}
-                className="group block overflow-hidden rounded-2xl p-8 transition-colors hover:border-accent/40 sm:p-10"
+                className="group grid gap-xs py-lg transition-colors duration-200 hover:text-accent lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_minmax(0,3fr)] lg:items-baseline lg:gap-md"
               >
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="rounded-full border border-border px-3 py-1 text-xs font-medium text-muted">
-                    {project.tag}
-                  </span>
-                  <Icon className="h-4 w-4 text-muted transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" />
-                </div>
-                <h3 className="text-2xl font-semibold">{project.title}</h3>
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
-                  {project.description}
-                </p>
-                <span className="mt-6 inline-flex items-center gap-1 text-sm font-medium text-accent">
-                  {project.linkLabel}
-                  <Icon className="h-3.5 w-3.5" />
-                </span>
-              </SpotlightLink>
-            );
-          })}
-        </div>
+                <h3 className="text-title">{work.title}</h3>
+                <p className="text-sm text-ink-2">{work.line}</p>
+                <span className="text-sm text-muted lg:text-right">{work.where}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

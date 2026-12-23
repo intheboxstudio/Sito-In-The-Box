@@ -1,75 +1,30 @@
-"use client";
-
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/faq";
 
+/**
+ * Native <details>, so the answers are there with scripting off and nothing
+ * animates its height (the old version tweened `height: auto`). The marker is
+ * drawn with a rotating rule, the one thing that moves.
+ */
 export default function FAQ() {
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-
   return (
-    <section id="faq" className="px-6 pb-32 pt-40">
-      <div className="mx-auto max-w-3xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6 }}
-          className="mb-16 text-center"
-        >
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Domande frequenti
-          </h2>
-          <p className="mt-4 text-muted">
-            Le risposte alle domande che mi vengono fatte più spesso da chi non
-            ha mai lavorato con l&apos;intelligenza artificiale prima d&apos;ora.
-          </p>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="space-y-3"
-        >
-          {FAQ_ITEMS.map((item, i) => {
-            const isOpen = openIndex === i;
-            return (
-              <div key={item.question} className="glass overflow-hidden rounded-2xl">
-                <button
-                  type="button"
-                  onClick={() => setOpenIndex(isOpen ? null : i)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
-                >
-                  <span className="font-medium text-foreground">{item.question}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-muted transition-transform duration-300 ${
-                      isOpen ? "rotate-180 text-accent" : ""
-                    }`}
+    <section id="faq" className="page-body">
+      <div className="container">
+        <ul className="max-w-[60rem] border-t border-rule">
+          {FAQ_ITEMS.map((item) => (
+            <li key={item.question} className="border-b border-rule">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-baseline justify-between gap-lg py-lg text-title text-ink transition-colors duration-200 hover:text-accent [&::-webkit-details-marker]:hidden">
+                  <span className="max-w-[46ch]">{item.question}</span>
+                  <span
+                    aria-hidden="true"
+                    className="relative mt-sm h-[2px] w-4 shrink-0 bg-ink-2 before:absolute before:inset-0 before:bg-ink-2 before:transition-transform before:duration-300 before:content-[''] group-open:before:rotate-0 before:rotate-90"
                   />
-                </button>
-                <AnimatePresence initial={false}>
-                  {isOpen && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: "auto", opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                      className="overflow-hidden"
-                    >
-                      <p className="px-6 pb-5 text-sm leading-relaxed text-muted sm:text-base">
-                        {item.answer}
-                      </p>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            );
-          })}
-        </motion.div>
+                </summary>
+                <p className="max-w-[62ch] pb-lg text-ink-2">{item.answer}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

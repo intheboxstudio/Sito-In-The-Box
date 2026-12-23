@@ -42,6 +42,8 @@ export type ServiceDetail = {
   slug: string;
   icon: LucideIcon;
   title: string;
+  /** one line for the homepage chapter: twelve words at most, no marketing */
+  homeLine: string;
   cardDescription: string;
   tagline: string;
   stages: [ServiceStage, ServiceStage, ServiceStage];
@@ -57,6 +59,8 @@ export const SERVICES: ServiceDetail[] = [
     slug: "agenti-ai-su-misura",
     icon: Bot,
     title: "Agenti AI su misura",
+    homeLine:
+      "Legge la richiesta, decide cosa fare e lo fa. Da solo.",
     cardDescription:
       "Agenti che sostituiscono completamente una segretaria, un ragioniere o un ufficio ticket di assistenza: gestione clienti, documenti, statistiche e analisi dati.",
     tagline:
@@ -67,7 +71,7 @@ export const SERVICES: ServiceDetail[] = [
       { icon: "check-circle-2", label: "Azione completata in autonomia" },
     ],
     intro: [
-      "Un agente AI non è un semplice chatbot che risponde a due domande e si blocca. È un programma capace di capire una richiesta, decidere in autonomia i passaggi necessari per portarla a termine e usare gli strumenti giusti per farlo: consultare un database, scrivere un documento, mandare un'email, aggiornare un foglio di calcolo, cercare informazioni online. In pratica, gli affidi un obiettivo — non un singolo comando — e lui si organizza da solo per raggiungerlo, proprio come farebbe una persona a cui deleghi un compito.",
+      "Un agente AI non è un semplice chatbot che risponde a due domande e si blocca. È un programma capace di capire una richiesta, decidere in autonomia i passaggi necessari per portarla a termine e usare gli strumenti giusti per farlo: consultare un database, scrivere un documento, mandare un'email, aggiornare un foglio di calcolo, cercare informazioni online. In pratica, gli affidi un obiettivo (non un singolo comando) e lui si organizza da solo per raggiungerlo, proprio come farebbe una persona a cui deleghi un compito.",
       "La differenza rispetto a un software tradizionale è che l'agente ragiona: se la prima strada non funziona ne prova un'altra, se manca un'informazione la va a cercare, e se un compito richiede più passaggi li collega da solo, senza bisogno che tu li programmi uno per uno.",
     ],
     whyOptimal: [
@@ -114,6 +118,8 @@ export const SERVICES: ServiceDetail[] = [
     slug: "automazione-aziendale",
     icon: Workflow,
     title: "Automazione aziendale",
+    homeLine:
+      "I programmi che usi già ogni giorno, finalmente collegati tra loro.",
     cardDescription:
       "Elimino attività ripetitive collegando i tuoi sistemi con flussi automatizzati: meno lavoro manuale, meno errori, più tempo.",
     tagline:
@@ -166,6 +172,8 @@ export const SERVICES: ServiceDetail[] = [
     slug: "blog-automatici",
     icon: Newspaper,
     title: "Blog automatici",
+    homeLine:
+      "Tre articoli a settimana, cercati, scritti e pubblicati senza di te.",
     cardDescription:
       "Un agente IA analizza il web, individua i problemi reali delle persone su un argomento, studia le fonti autorevoli, scrive l'articolo con un'immagine dedicata e consiglia il prodotto o servizio giusto.",
     tagline:
@@ -176,7 +184,7 @@ export const SERVICES: ServiceDetail[] = [
       { icon: "rocket", label: "Traffico e vendite in crescita" },
     ],
     intro: [
-      "Un blog automatico è un agente AI che si occupa dell'intero lavoro editoriale al posto tuo: individua gli argomenti che le persone cercano davvero online, studia le fonti più autorevoli sul tema, scrive un articolo completo — con tanto di immagine dedicata — e lo pubblica sul tuo sito, con una costanza che sarebbe difficile mantenere manualmente.",
+      "Un blog automatico è un agente AI che si occupa dell'intero lavoro editoriale al posto tuo: individua gli argomenti che le persone cercano davvero online, studia le fonti più autorevoli sul tema, scrive un articolo completo, con tanto di immagine dedicata, e lo pubblica sul tuo sito, con una costanza che sarebbe difficile mantenere manualmente.",
       "Non si tratta di testi generici o ripetitivi: l'agente parte sempre dai problemi reali delle persone, cioè le domande che effettivamente digitano su Google, e costruisce contenuti pensati per rispondere a quelle domande, spesso chiudendo l'articolo con il consiglio di un prodotto o servizio pertinente.",
     ],
     whyOptimal: [
@@ -217,6 +225,8 @@ export const SERVICES: ServiceDetail[] = [
     slug: "chatbot-cloni-aziendali",
     icon: MessageCircleMore,
     title: "Chatbot e cloni aziendali",
+    homeLine:
+      "Risponde ai clienti con le informazioni vere della tua azienda, sempre.",
     cardDescription:
       "Assistenti virtuali addestrati sulla tua azienda che rispondono a qualsiasi domanda dei clienti, 24 ore su 24, sui tuoi canali.",
     tagline:
@@ -268,6 +278,8 @@ export const SERVICES: ServiceDetail[] = [
     slug: "siti-internet",
     icon: LayoutTemplate,
     title: "Siti internet",
+    homeLine:
+      "Un sito collegato agli agenti, non un modulo che manda email.",
     cardDescription:
       "Siti moderni e curati nel design, con animazioni su misura, spesso collegati agli agenti AI e alle automazioni per trasformare le visite in richieste reali.",
     tagline:
@@ -319,6 +331,8 @@ export const SERVICES: ServiceDetail[] = [
     slug: "social-media-copywriting",
     icon: Megaphone,
     title: "Social media & copywriting",
+    homeLine:
+      "Piano editoriale, grafiche, testi e campagne ADS, pubblicati con costanza.",
     cardDescription:
       "Gestione social e copywriting con creazione di grafiche, funnel di vendita, landing page, reel e campagne ADS automatizzate.",
     tagline:

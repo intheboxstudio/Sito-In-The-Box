@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getIndex } from "@/lib/blog/store";
-import Reveal from "@/components/Reveal";
-import SpotlightLink from "@/components/SpotlightLink";
+import Link from "next/link";
+import PageHead from "@/components/PageHead";
 
 export const revalidate = 300;
 
@@ -27,74 +27,50 @@ export default async function BlogIndexPage() {
   const posts = await getIndex({ revalidateSeconds: 300 });
 
   return (
-    <main className="px-6 pb-32 pt-32 sm:pt-40">
-      <div className="mx-auto max-w-6xl">
-        <Reveal className="mx-auto max-w-2xl text-center">
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            Il <span className="text-gradient">blog</span> che si scrive da solo
-          </h1>
-          <p className="mt-4 text-lg text-muted">
-            Ogni mattina un agente AI legge le notizie del giorno sull&apos;intelligenza
-            artificiale da fonti verificate, sceglie quella più rilevante e scrive un
-            articolo originale in italiano — con tanto di fonti citate e immagine dedicata.
-            Nessun intervento manuale: è la stessa tecnologia che progetto per i miei clienti,
-            in funzione qui, dal vivo.
-          </p>
-        </Reveal>
+    <main>
+      <PageHead
+        title="Il blog che si scrive da solo"
+        lead="Ogni mattina un agente legge le notizie sull’intelligenza artificiale da fonti verificate, sceglie la più rilevante e scrive un articolo originale in italiano, con le fonti citate e la sua immagine. Nessun intervento manuale: è la stessa tecnologia che progetto per i clienti, in funzione qui."
+      />
 
+      <div className="container page-body">
         {posts.length === 0 ? (
-          <Reveal delay={0.1} className="glass mx-auto mt-16 max-w-xl rounded-2xl p-10 text-center">
-            <p className="text-lg text-muted">
-              Il primo articolo arriva a breve: l&apos;agente pubblica ogni giorno intorno
-              alle 8:30.
-            </p>
-          </Reveal>
+          <p className="lead max-w-[44rem] text-ink-2">
+            Il primo articolo arriva a breve: l’agente pubblica ogni giorno
+            intorno alle 8:30.
+          </p>
         ) : (
-          <div className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {posts.map((post, i) => (
-              <SpotlightLink
+          <>
+            <h2>Scritti dall’agente, uno al giorno.</h2>
+            <div className="mt-2xl grid grid-cols-1 gap-x-[var(--gap-columns)] gap-y-2xl sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post) => (
+              <Link
                 key={post.slug}
                 href={`/blog/${post.slug}`}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.5, delay: (i % 6) * 0.05 }}
-                whileHover={{ y: -4 }}
-                className="group flex flex-col overflow-hidden rounded-2xl transition-colors hover:border-accent/40"
+                className="group flex min-w-0 flex-col"
               >
-                <div className="relative aspect-[16/10] w-full overflow-hidden">
+                <div className="photo relative aspect-[16/10] w-full overflow-hidden">
                   <Image
                     src={post.coverImageUrl}
                     alt={post.coverImageAlt}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="object-cover"
                   />
                 </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <time dateTime={post.publishedAt} className="text-xs font-medium text-muted">
+                <div className="flex flex-1 flex-col pt-md">
+                  <time dateTime={post.publishedAt} className="num text-sm text-muted">
                     {formatDate(post.publishedAt)}
                   </time>
-                  <h2 className="mt-2 text-lg font-semibold leading-snug">{post.title}</h2>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">
-                    {post.excerpt}
-                  </p>
-                  {post.tags.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {post.tags.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-border px-3 py-1 text-xs text-muted"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
+                  <h3 className="mt-xs text-title leading-[1.2] transition-colors duration-200 group-hover:text-accent">
+                    {post.title}
+                  </h3>
+                  <p className="mt-xs flex-1 text-sm text-ink-2">{post.excerpt}</p>
                 </div>
-              </SpotlightLink>
-            ))}
-          </div>
+              </Link>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </main>

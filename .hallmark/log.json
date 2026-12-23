@@ -1,0 +1,37 @@
+[
+ {
+  "shape": "Feature Stack",
+  "theme": "refract",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "Corridor",
+  "nav": "edge-aligned",
+  "footer": "statement",
+  "imagery": "the owner photograph, the light on canvas",
+  "photos": [],
+  "entry": "the light",
+  "fingerprint": "agents-autonomous-blogs-virtual-7425",
+  "sections": [
+   "Hero",
+   "Servizi (pinned diptych, 6 chapters)",
+   "Progetti (Index, Parafarmacia Emy opened)",
+   "Come lavoro (Statement + ol)",
+   "Per chi e (Rows)",
+   "Chi sono (Split, real photo)",
+   "Contatto",
+   "Footer"
+  ],
+  "signature": "the light, one beam opened into the work it does",
+  "waived": [
+   "44a",
+   "44c",
+   "79",
+   "78",
+   "77"
+  ],
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "prompt": "AI agents, autonomous blogs, chatbots and social media for Italian companies, a one-person studio in Reggio Emilia",
+  "date": "2026-12-23"
+ }
+]

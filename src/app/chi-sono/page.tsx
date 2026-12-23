@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import About from "@/components/About";
+import PageHead from "@/components/PageHead";
 
 export const metadata: Metadata = {
   title: "Chi sono | IN THE BOX STUDIO",
@@ -13,6 +14,10 @@ export const metadata: Metadata = {
 export default function ChiSonoPage() {
   return (
     <main>
+      <PageHead
+        title="Chi sono"
+        lead="Un perito informatico a Reggio Emilia che costruisce agenti AI, automazioni e contenuti per aziende e professionisti in tutta Italia."
+      />
       <About />
     </main>
   );

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FAQ from "@/components/FAQ";
+import PageHead from "@/components/PageHead";
 import { FAQ_ITEMS } from "@/data/faq";
 
 export const metadata: Metadata = {
@@ -30,6 +31,10 @@ export default function FaqPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <PageHead
+        title="Domande frequenti"
+        lead="Le risposte che do più spesso a chi non ha mai lavorato con l’intelligenza artificiale."
       />
       <FAQ />
     </main>
