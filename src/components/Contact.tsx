@@ -1,43 +1,62 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { ArrowRight, Mail } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import Link from "next/link";
+import { CONTACT } from "@/data/contact";
 
 export default function Contact() {
   return (
-    <section id="contatti" className="px-6 pb-32 pt-16 sm:pt-32">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 0.6 }}
-        className="glass mx-auto max-w-4xl rounded-3xl px-8 py-16 text-center"
-      >
-        <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Hai un problema che l&apos;AI può risolvere?
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted">
-          Raccontami cosa vorresti automatizzare o costruire: rispondo
-          personalmente a ogni richiesta.
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <MagneticButton
-            href="/contatti"
-            className="group inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background"
-          >
-            <Mail className="h-4 w-4" />
-            Compila il modulo
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-          </MagneticButton>
+    <section id="contatti" className="border-t border-rule bg-paper-2 py-[var(--section-gap-s)]">
+      <div className="container grid gap-xl lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-end">
+        <div>
+          <h2>Raccontami cosa ripeti ogni giorno.</h2>
+          <p className="lead mt-lg text-ink-2">
+            Ti dico se c’è qualcosa da automatizzare e da dove partirei.
+            Rispondo io, di persona.
+          </p>
         </div>
-        <a
-          href="mailto:intheboxstudio.smm@gmail.com"
-          className="mt-4 inline-block text-sm text-muted transition-colors hover:text-foreground"
-        >
-          oppure scrivimi direttamente a intheboxstudio.smm@gmail.com
-        </a>
-      </motion.div>
+
+        <dl className="border-t border-rule">
+          {CONTACT.whatsapp && (
+            <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+              <dt className="text-sm text-muted">WhatsApp</dt>
+              <dd>
+                <a
+                  href={CONTACT.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="num text-accent underline decoration-transparent underline-offset-4 transition-colors duration-200 hover:decoration-current"
+                >
+                  {CONTACT.phoneDisplay}
+                </a>
+              </dd>
+            </div>
+          )}
+          <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+            <dt className="text-sm text-muted">Email</dt>
+            <dd>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                className="text-ink underline decoration-transparent underline-offset-4 transition-colors duration-200 hover:decoration-current"
+              >
+                {CONTACT.email}
+              </a>
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+            <dt className="text-sm text-muted">Modulo</dt>
+            <dd>
+              <Link
+                href="/contatti"
+                className="text-ink underline decoration-transparent underline-offset-4 transition-colors duration-200 hover:decoration-current"
+              >
+                Scrivimi dal sito
+              </Link>
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+            <dt className="text-sm text-muted">Dove</dt>
+            <dd className="text-ink-2">{CONTACT.city}, per tutta Italia</dd>
+          </div>
+        </dl>
+      </div>
     </section>
   );
 }

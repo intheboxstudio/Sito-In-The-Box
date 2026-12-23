@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
-import MagneticButton from "./MagneticButton";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 
 const LINKS = [
   { href: "/#servizi", label: "Servizi" },
@@ -13,121 +10,119 @@ const LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/chi-sono", label: "Chi sono" },
   { href: "/faq", label: "FAQ" },
-  { href: "/contatti", label: "Contatti" },
 ];
 
 export default function Nav() {
-  const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settled, setSettled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setSettled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close the mobile menu on route change away from it and keep the page
-  // from scrolling behind the open panel.
   useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
     };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-        scrolled || menuOpen ? "glass" : "border-b border-transparent"
+      className={`sticky top-0 z-[300] transition-colors duration-200 ${
+        settled ? "bg-paper/92 border-b border-rule backdrop-saturate-150" : "bg-transparent"
       }`}
+      style={{ ["--banner-height" as string]: "72px" }}
     >
-      <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <div className="container flex h-[72px] items-center gap-lg">
         <Link
           href="/"
-          onClick={() => setMenuOpen(false)}
-          className="flex items-center gap-2 font-mono text-sm font-semibold tracking-tight"
+          aria-label="IN THE BOX STUDIO, torna alla home"
+          className="mr-auto flex shrink-0 items-center gap-2.5"
         >
           <Image
-            src="/logo-bianco.png"
+            src="/logo-nero.png"
             alt=""
             width={28}
             height={28}
-            priority
             className="h-7 w-7 object-contain"
+            priority
           />
-          <span>
-            IN THE BOX <span className="text-gradient">STUDIO</span>
+          <span className="font-display text-[15px] leading-none tracking-[-0.01em] text-ink">
+            In the Box Studio
           </span>
         </Link>
 
-        <ul className="hidden items-center gap-8 text-sm text-muted sm:flex">
+        <nav aria-label="Principale" className="hidden items-center gap-xl lg:flex">
           {LINKS.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className="transition-colors hover:text-foreground">
-                {link.label}
-              </a>
-            </li>
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm text-ink-2 transition-colors duration-200 hover:text-accent"
+            >
+              {link.label}
+            </Link>
           ))}
-        </ul>
+        </nav>
 
-        <MagneticButton
-          href="/contatti"
-          className="hidden rounded-full border border-border bg-surface px-4 py-2 text-sm font-medium transition-colors hover:border-accent/50 hover:text-accent sm:inline-flex"
-        >
-          Iniziamo
-        </MagneticButton>
+        <Link href="/contatti" className="btn hidden h-11 min-h-11 lg:inline-flex">
+          Parliamone
+        </Link>
 
         <button
           type="button"
           onClick={() => setMenuOpen((open) => !open)}
-          aria-label={menuOpen ? "Chiudi menu" : "Apri menu"}
           aria-expanded={menuOpen}
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-accent/50 hover:text-accent sm:hidden"
+          aria-controls="menu-mobile"
+          aria-label={menuOpen ? "Chiudi il menu" : "Apri il menu"}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-light/80 text-ink lg:hidden"
         >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <span aria-hidden="true" className="relative block h-3 w-4">
+            <span
+              className={`absolute left-0 block h-px w-4 bg-ink transition-transform duration-200 ${
+                menuOpen ? "top-1.5 rotate-45" : "top-0"
+              }`}
+            />
+            <span
+              className={`absolute left-0 block h-px w-4 bg-ink transition-transform duration-200 ${
+                menuOpen ? "top-1.5 -rotate-45" : "top-3"
+              }`}
+            />
+          </span>
         </button>
-      </nav>
+      </div>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="border-t border-border sm:hidden"
-          >
-            <ul className="flex flex-col gap-1 px-6 pb-4 pt-4 text-base">
-              {LINKS.map((link, i) => (
-                <motion.li
-                  key={link.href}
-                  initial={{ opacity: 0, y: -8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2, delay: 0.03 * i }}
-                >
-                  <a
-                    href={link.href}
-                    onClick={() => setMenuOpen(false)}
-                    className="block rounded-xl px-3 py-3 text-foreground/90 transition-colors hover:bg-surface hover:text-accent"
-                  >
-                    {link.label}
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
-            <div className="px-6 pb-8 pt-2">
-              <MagneticButton
-                href="/contatti"
+      {menuOpen && (
+        <div
+          id="menu-mobile"
+          className="border-t border-rule bg-paper px-[var(--gutter)] py-lg lg:hidden"
+        >
+          <nav aria-label="Principale, mobile" className="flex flex-col">
+            {LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
                 onClick={() => setMenuOpen(false)}
-                className="flex w-full items-center justify-center rounded-full bg-foreground px-4 py-3 text-sm font-semibold text-background"
+                className="border-b border-rule-2 py-3.5 text-lg text-ink last:border-b-0"
               >
-                Iniziamo
-              </MagneticButton>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {link.label}
+              </Link>
+            ))}
+          </nav>
+          <Link
+            href="/contatti"
+            onClick={() => setMenuOpen(false)}
+            className="btn mt-lg w-full justify-center"
+          >
+            Parliamone
+          </Link>
+        </div>
+      )}
     </header>
   );
 }

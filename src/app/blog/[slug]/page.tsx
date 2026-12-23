@@ -86,7 +86,7 @@ export default async function BlogPostPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(postJsonLd) }}
       />
-      <div className="mx-auto max-w-3xl">
+      <div className="mx-auto max-w-[48rem]">
         <Link
           href="/blog"
           className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground"
@@ -151,7 +151,7 @@ export default async function BlogPostPage({
         )}
 
         <div className="glass mt-12 rounded-2xl p-6 sm:p-8">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Fonti</h2>
+          <h2 className="text-sm font-medium text-muted">Le fonti di questo articolo</h2>
           <ul className="mt-4 space-y-3">
             {post.sources.map((source) => (
               <li key={source.url}>

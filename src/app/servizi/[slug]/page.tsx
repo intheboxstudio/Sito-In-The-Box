@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CircleCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { SERVICES, getServiceBySlug } from "@/data/services";
+import PageHead from "@/components/PageHead";
+import { CONTACT } from "@/data/contact";
 import ServiceHeroVisual from "@/components/ServiceHeroVisual";
 import Reveal from "@/components/Reveal";
-import MagneticButton from "@/components/MagneticButton";
 
 export async function generateStaticParams() {
   return SERVICES.map((service) => ({ slug: service.slug }));
@@ -57,42 +58,30 @@ export default async function ServiceDetailPage({
   };
 
   return (
-    <main className="px-6 pb-32 pt-32 sm:pt-40">
+    <main>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(serviceJsonLd) }}
       />
-      <div className="mx-auto max-w-4xl">
+      <PageHead title={service.title} lead={service.tagline}>
+        <div className="mt-2xl">
+          <ServiceHeroVisual stages={service.stages} />
+        </div>
+      </PageHead>
+
+      <div className="container page-body max-w-[56rem]">
         <Link
           href="/#servizi"
-          className="inline-flex items-center gap-2 text-sm font-medium text-muted transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-2 text-sm text-muted transition-colors duration-200 hover:text-ink"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           Torna ai servizi
         </Link>
 
-        <Reveal className="mt-8 text-center">
-          <div className="glass mx-auto mb-6 inline-flex items-center justify-center rounded-2xl p-4 text-accent">
-            <service.icon className="h-8 w-8" />
-          </div>
-          <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-            {service.title}
-          </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-balance text-lg text-muted">
-            {service.tagline}
-          </p>
-        </Reveal>
-
-        <Reveal delay={0.1} className="mt-12">
-          <ServiceHeroVisual stages={service.stages} />
-        </Reveal>
-
-        <div className="mt-20 space-y-20">
+        <div className="mt-2xl space-y-[var(--section-gap-s)]">
           <Reveal>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Cos&apos;è, in parole semplici
-            </h2>
-            <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted">
+            <h2>Cos’è, in parole semplici</h2>
+            <div className="mt-lg max-w-[62ch] space-y-md text-ink-2">
               {service.intro.map((paragraph, i) => (
                 <p key={i}>{paragraph}</p>
               ))}
@@ -101,7 +90,7 @@ export default async function ServiceDetailPage({
 
           <Reveal>
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Perché è una soluzione ottimale per un&apos;azienda
+              Perché è una soluzione ottimale per un’azienda
             </h2>
             <div className="mt-5 space-y-4 text-lg leading-relaxed text-muted">
               {service.whyOptimal.map((paragraph, i) => (
@@ -111,57 +100,46 @@ export default async function ServiceDetailPage({
           </Reveal>
 
           <Reveal>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Esempi pratici di cosa può fare
-            </h2>
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <h2>Esempi pratici di cosa può fare</h2>
+            <dl className="mt-xl grid grid-cols-1 gap-x-[var(--gap-columns)] border-t border-rule sm:grid-cols-2">
               {service.examples.map((example) => (
-                <div key={example.title} className="glass rounded-2xl p-6">
-                  <h3 className="font-semibold text-foreground">{example.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">
+                <div key={example.title} className="min-w-0 border-b border-rule py-lg">
+                  <dt className="text-title">{example.title}</dt>
+                  <dd className="mt-xs max-w-[52ch] text-sm text-ink-2">
                     {example.description}
-                  </p>
+                  </dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </Reveal>
 
           <Reveal>
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Cosa può sostituire o affiancare in azienda
-            </h2>
-            <ul className="mt-6 space-y-3">
+            <h2>Cosa può sostituire o affiancare in azienda</h2>
+            <ul className="mt-xl max-w-[62ch] border-t border-rule">
               {service.replaces.map((line) => (
-                <li key={line} className="flex items-start gap-3 text-muted">
-                  <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
-                  <span className="leading-relaxed">{line}</span>
+                <li key={line} className="border-b border-rule py-md text-ink-2">
+                  {line}
                 </li>
               ))}
             </ul>
           </Reveal>
 
-          <Reveal className="glass rounded-2xl p-8 text-center sm:p-12">
-            <p className="mx-auto max-w-2xl text-lg leading-relaxed text-muted">
-              {service.closing}
-            </p>
-            <MagneticButton
-              href="/contatti"
-              className="group mt-8 inline-flex items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-semibold text-background"
-            >
-              Parliamo del tuo progetto
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </MagneticButton>
-            {service.slug === "blog-automatici" && (
-              <div>
+          <Reveal className="border-t border-rule pt-2xl">
+            <p className="lead max-w-[52ch] text-ink-2">{service.closing}</p>
+            <div className="mt-xl flex flex-wrap items-center gap-md">
+              <Link href={CONTACT.primaryHref} className="btn">
+                {CONTACT.primaryLabel}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              {service.slug === "blog-automatici" && (
                 <Link
                   href="/blog"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-accent hover:underline"
+                  className="text-sm text-accent underline decoration-transparent underline-offset-4 transition-colors duration-200 hover:decoration-current"
                 >
                   Vedi il blog live di questo sito
-                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
-              </div>
-            )}
+              )}
+            </div>
           </Reveal>
         </div>
       </div>
