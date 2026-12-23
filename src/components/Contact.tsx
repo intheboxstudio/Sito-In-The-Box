@@ -3,7 +3,7 @@ import { CONTACT } from "@/data/contact";
 
 export default function Contact() {
   return (
-    <section id="contatti" className="border-t border-rule bg-paper-2 py-[var(--section-gap-s)]">
+    <section id="contatti" className="border-t border-rule bg-base-2 py-[var(--section-gap-s)]">
       <div className="container grid gap-xl lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-end">
         <div>
           <h2>Raccontami cosa ripeti ogni giorno.</h2>

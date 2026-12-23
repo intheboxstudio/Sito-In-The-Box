@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Funnel_Display, Funnel_Sans } from "next/font/google";
+import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
@@ -8,16 +8,23 @@ import ChatWidget from "@/components/ChatWidget";
 
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 
-const funnelDisplay = Funnel_Display({
-  variable: "--font-funnel-display",
+const displaySerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
   subsets: ["latin", "latin-ext"],
-  weight: ["300", "400", "500"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const funnelSans = Funnel_Sans({
-  variable: "--font-funnel-sans",
+const bodySans = Geist({
+  variable: "--font-geist",
   subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+const machineMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
 });
@@ -90,7 +97,7 @@ export default function RootLayout({
     <html
       lang="it"
       suppressHydrationWarning
-      className={`${funnelDisplay.variable} ${funnelSans.variable} h-full antialiased`}
+      className={`${displaySerif.variable} ${bodySans.variable} ${machineMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <script

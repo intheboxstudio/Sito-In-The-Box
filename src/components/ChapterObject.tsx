@@ -103,7 +103,7 @@ export default function ChapterObject({ slug }: { slug: string }) {
               key={question}
               type="button"
               onClick={() => askTheAssistant(question)}
-              className="min-h-11 rounded-full border border-rule bg-light px-md text-sm text-ink transition-colors duration-200 hover:border-accent hover:text-accent active:translate-y-px"
+              className="min-h-11 rounded-full border border-rule bg-base-3 px-md text-sm text-ink transition-colors duration-200 hover:border-accent hover:text-accent active:translate-y-px"
             >
               {question}
             </button>

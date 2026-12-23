@@ -1,35 +1,48 @@
 import Link from "next/link";
-import LightField from "./LightField";
+import FlowField from "./FlowField";
+import Magnetic from "./Magnetic";
 import { CONTACT } from "@/data/contact";
 
 export default function Hero() {
   return (
     <section id="top" className="hero">
-      <LightField className="light" />
+      <div className="hero__type">
+        <h1>
+          <span className="mask">
+            <span>Agenti che lavorano</span>
+          </span>
+          <span className="mask">
+            <span style={{ ["--d" as string]: "110ms" }} className="em">
+              a ufficio chiuso.
+            </span>
+          </span>
+        </h1>
 
-      <h1>
-        <span className="settle block">Agenti che lavorano</span>
-        <span className="settle block" style={{ ["--d" as string]: "70ms" }}>
-          a ufficio chiuso.
-        </span>
-      </h1>
+        <p
+          className="lead rise mt-lg text-ink-2"
+          style={{ ["--d" as string]: "420ms" }}
+        >
+          Agenti, automazioni e contenuti che lavorano mentre tu non ci sei.
+        </p>
 
-      <p className="lead settle mt-lg text-ink-2" style={{ ["--d" as string]: "150ms" }}>
-        Progetto agenti AI, automazioni e chatbot per aziende e professionisti
-        italiani.
-      </p>
-
-      <div
-        className="settle mt-xl flex flex-col items-center gap-sm sm:flex-row"
-        style={{ ["--d" as string]: "230ms" }}
-      >
-        <Link href={CONTACT.primaryHref} className="btn">
-          {CONTACT.primaryLabel}
-        </Link>
-        <a href="#servizi" className="btn btn--quiet whitespace-nowrap">
-          Guarda i sistemi in azione
-        </a>
+        <div
+          className="rise mt-xl flex flex-col items-start gap-sm sm:flex-row sm:items-center"
+          style={{ ["--d" as string]: "540ms" }}
+        >
+          <Magnetic>
+            <Link href={CONTACT.primaryHref} className="btn">
+              {CONTACT.primaryLabel}
+            </Link>
+          </Magnetic>
+          <Magnetic strength={0.2}>
+            <a href="#servizi" className="btn btn--quiet whitespace-nowrap">
+              Guarda i sistemi in azione
+            </a>
+          </Magnetic>
+        </div>
       </div>
+
+      <FlowField className="rise" />
     </section>
   );
 }

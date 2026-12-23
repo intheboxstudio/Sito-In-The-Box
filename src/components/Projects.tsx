@@ -21,7 +21,7 @@ const OTHER_WORK = [
 
 export default function Projects() {
   return (
-    <section id="progetti" className="bg-paper-2 py-[var(--section-gap-s)]">
+    <section id="progetti" className="bg-base-2 py-[var(--section-gap-s)]">
       <div className="container">
         <h2>Sistemi in produzione, non demo.</h2>
 

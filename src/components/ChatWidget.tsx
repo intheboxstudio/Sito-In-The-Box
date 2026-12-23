@@ -99,7 +99,7 @@ export default function ChatWidget() {
         <div
           role="dialog"
           aria-label="Assistente IN THE BOX"
-          className="clear clear--lead flex h-[min(70dvh,32rem)] w-[min(90vw,22rem)] flex-col overflow-hidden"
+          className="panel panel--lift flex h-[min(70dvh,32rem)] w-[min(90vw,22rem)] flex-col overflow-hidden"
         >
           <div className="flex items-center justify-between border-b border-rule px-md py-sm">
             <div className="flex items-center gap-xs">
@@ -110,7 +110,7 @@ export default function ChatWidget() {
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Chiudi la chat"
-              className="rounded-full p-1.5 text-muted transition-colors duration-200 hover:bg-paper-2 hover:text-ink"
+              className="rounded-full p-1.5 text-muted transition-colors duration-200 hover:bg-base-2 hover:text-ink"
             >
               <X aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -130,7 +130,7 @@ export default function ChatWidget() {
                   className={`max-w-[85%] rounded-[12px] px-md py-2.5 text-sm leading-relaxed ${
                     message.role === "user"
                       ? "bg-accent text-accent-ink"
-                      : "bg-paper-2 text-ink-2"
+                      : "bg-base-2 text-ink-2"
                   }`}
                 >
                   {message.content}
@@ -141,7 +141,7 @@ export default function ChatWidget() {
               <div className="flex justify-start">
                 <div
                   role="status"
-                  className="flex items-center gap-1 rounded-[12px] bg-paper-2 px-md py-3"
+                  className="flex items-center gap-1 rounded-[12px] bg-base-2 px-md py-3"
                 >
                   <span className="visually-hidden">Sto scrivendo</span>
                   <span aria-hidden="true" className="typing-tick" />
@@ -176,7 +176,7 @@ export default function ChatWidget() {
               maxLength={1500}
               disabled={loading}
               autoComplete="off"
-              className="min-w-0 flex-1 rounded-full border border-muted bg-light px-md py-2 text-sm text-ink outline-2 -outline-offset-[3px] outline-transparent focus-visible:outline-focus disabled:opacity-55"
+              className="min-w-0 flex-1 rounded-full border border-muted bg-base-3 px-md py-2 text-sm text-ink outline-2 -outline-offset-[3px] outline-transparent focus-visible:outline-focus disabled:opacity-55"
             />
             <button
               type="submit"
@@ -195,7 +195,7 @@ export default function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Chiudi l'assistente" : "Apri l'assistente"}
-        className="clear flex h-14 w-14 items-center justify-center rounded-full text-accent transition-colors duration-200 hover:text-accent-hi active:translate-y-px"
+        className="panel flex h-14 w-14 items-center justify-center rounded-full text-accent transition-colors duration-200 hover:text-accent-hi active:translate-y-px"
       >
         {open ? (
           <X aria-hidden="true" className="h-5 w-5" />
