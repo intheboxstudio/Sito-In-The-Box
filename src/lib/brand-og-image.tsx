@@ -11,13 +11,17 @@ export const OG_IMAGE_CONTENT_TYPE = "image/png";
  * custom properties or resolve oklch(). These are the same Refract tokens
  * converted once to sRGB: paper, ink, ink-2, muted, rule and the accent.
  */
+/* Satori resolves no oklch(), so the Officina tokens are carried here as the
+ * sRGB values they compute to. Change a token in tokens.css, change it here. */
 const PALETTE = {
-  paper: "#faf9f5",
-  ink: "#0e1f2c",
-  ink2: "#2e3f4f",
-  muted: "#576570",
-  rule: "#d7dde1",
-  accent: "#006c9c",
+  paper: "#020f0f",
+  paper2: "#061a1a",
+  ink: "#eff7f6",
+  ink2: "#bfcac9",
+  muted: "#889595",
+  rule: "#1f3535",
+  accent: "#b1ea57",
+  accentInk: "#0b1b00",
 } as const;
 
 function truncate(text: string, maxLength: number): string {
@@ -25,7 +29,7 @@ function truncate(text: string, maxLength: number): string {
 }
 
 export async function buildBrandOgImage(options?: { title?: string }) {
-  const logoData = await readFile(join(process.cwd(), "public/logo-nero.png"));
+  const logoData = await readFile(join(process.cwd(), "public/logo-bianco.png"));
   const logoSrc = `data:image/png;base64,${logoData.toString("base64")}`;
   const title = options?.title;
 
@@ -79,8 +83,17 @@ export async function buildBrandOgImage(options?: { title?: string }) {
             </div>
           </div>
         ) : (
-          <>
-            {/* logo-nero.png is a full lockup (icon + "IN THE BOX STUDIO"
+          /* Satori flattens a fragment into the parent's flex line, so the
+             lockup and its line need a real column of their own. */
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              textAlign: "center",
+            }}
+          >
+            {/* logo-bianco.png is a full lockup (icon + "IN THE BOX STUDIO"
                 wordmark baked in), so it's shown large on its own rather than
                 paired with a second, redundant text rendering. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -97,7 +110,7 @@ export async function buildBrandOgImage(options?: { title?: string }) {
             >
               Agenti AI, automazioni e chatbot su misura
             </div>
-          </>
+          </div>
         )}
       </div>
     ),

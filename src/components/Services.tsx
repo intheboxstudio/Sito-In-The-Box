@@ -37,15 +37,15 @@ export default function Services() {
             <article
               key={service.slug}
               id={`servizio-${service.slug}`}
-              className="scroll-mt-[120px]"
+              className="chapter scroll-mt-[120px]"
             >
-              <h3 className="flex items-baseline gap-md">
-                <span className="num shrink-0 text-lg text-muted">
+              <h3 className="flex items-center gap-md">
+                <span className="chapter__num shrink-0">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 {service.title}
               </h3>
-              <p className="mt-sm max-w-[48ch] text-ink-2">{service.homeLine}</p>
+              <p className="mt-md max-w-[48ch] text-ink-2">{service.homeLine}</p>
 
               <ChapterObject slug={service.slug} />
 

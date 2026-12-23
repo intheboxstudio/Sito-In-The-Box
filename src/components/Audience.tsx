@@ -18,7 +18,7 @@ const CASES = [
 
 export default function Audience() {
   return (
-    <section id="per-chi" className="bg-paper-2 py-[var(--section-gap-s)]">
+    <section id="per-chi" className="bg-base-2 py-[var(--section-gap-s)]">
       <div className="container">
         <h2>Cosa sparisce dalla tua settimana.</h2>
 

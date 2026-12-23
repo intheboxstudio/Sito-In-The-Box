@@ -3,7 +3,7 @@ import { CONTACT } from "@/data/contact";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-rule bg-paper-2">
+    <footer className="border-t border-rule bg-base-2">
       <div className="container py-2xl">
         <p className="max-w-[18ch] font-display text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.08] tracking-[-0.032em] text-ink">
           Se un lavoro si ripete, qualcuno deve smettere di farlo a mano.

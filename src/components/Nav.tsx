@@ -35,7 +35,7 @@ export default function Nav() {
   return (
     <header
       className={`sticky top-0 z-[300] transition-colors duration-200 ${
-        settled ? "bg-paper/92 border-b border-rule backdrop-saturate-150" : "bg-transparent"
+        settled ? "bg-base/92 border-b border-rule backdrop-saturate-150" : "bg-transparent"
       }`}
       style={{ ["--banner-height" as string]: "72px" }}
     >
@@ -46,7 +46,7 @@ export default function Nav() {
           className="mr-auto flex shrink-0 items-center gap-2.5"
         >
           <Image
-            src="/logo-nero.png"
+            src="/logo-bianco.png"
             alt=""
             width={28}
             height={28}
@@ -80,7 +80,7 @@ export default function Nav() {
           aria-expanded={menuOpen}
           aria-controls="menu-mobile"
           aria-label={menuOpen ? "Chiudi il menu" : "Apri il menu"}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-light/80 text-ink lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-rule bg-base-3/80 text-ink lg:hidden"
         >
           <span aria-hidden="true" className="relative block h-3 w-4">
             <span
@@ -100,7 +100,7 @@ export default function Nav() {
       {menuOpen && (
         <div
           id="menu-mobile"
-          className="border-t border-rule bg-paper px-[var(--gutter)] py-lg lg:hidden"
+          className="border-t border-rule bg-base px-[var(--gutter)] py-lg lg:hidden"
         >
           <nav aria-label="Principale, mobile" className="flex flex-col">
             {LINKS.map((link) => (

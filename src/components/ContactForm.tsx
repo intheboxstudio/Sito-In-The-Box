@@ -45,7 +45,7 @@ export default function ContactForm() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="clear max-w-[36rem] rounded-[var(--radius-card)] px-8 py-16"
+        className="panel max-w-[36rem] rounded-[var(--radius-card)] px-8 py-16"
       >
         <CheckCircle2 className="mx-auto h-10 w-10 text-accent" />
         <h2 className="mt-4 text-2xl font-semibold">Messaggio inviato</h2>
