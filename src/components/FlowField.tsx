@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -23,13 +24,34 @@ import { useEffect, useRef, useState } from "react";
  * still frame under reduced motion.
  */
 
-type Station = { id: string; label: string; note: string; x: number; y: number };
+type Station = { id: string; label: string; note: string; href: string; x: number; y: number };
 
 const STATIONS: Station[] = [
-  { id: "fonti", label: "Fonti", note: "web, feed, documenti", x: 0.07, y: 0.56 },
-  { id: "agente", label: "Agente editoriale", note: "legge, decide, scrive", x: 0.35, y: 0.25 },
-  { id: "social", label: "Clone & social", note: "pubblica e racconta", x: 0.65, y: 0.67 },
-  { id: "segretaria", label: "Segretaria AI", note: "risponde e prenota", x: 0.93, y: 0.33 },
+  { id: "fonti", label: "Fonti", note: "web, feed, documenti", href: "#servizi", x: 0.07, y: 0.56 },
+  {
+    id: "agente",
+    label: "Agente editoriale",
+    note: "legge, decide, scrive",
+    href: "/servizi/blog-automatici",
+    x: 0.35,
+    y: 0.25,
+  },
+  {
+    id: "social",
+    label: "Clone & social",
+    note: "pubblica e racconta",
+    href: "/servizi/social-media-copywriting",
+    x: 0.65,
+    y: 0.67,
+  },
+  {
+    id: "segretaria",
+    label: "Segretaria AI",
+    note: "risponde e prenota",
+    href: "/servizi/chatbot-cloni-aziendali",
+    x: 0.93,
+    y: 0.33,
+  },
 ];
 
 type Sample = { x: number; y: number; s: number; w: number; station: number };
@@ -454,7 +476,7 @@ export default function FlowField({ className = "" }: { className?: string }) {
     <div ref={wrapRef} className={`flow ${className}`}>
       <canvas ref={canvasRef} aria-hidden="true" className="flow__canvas" />
 
-      <ol className="flow__stations">
+      <ol className="flow__stations" aria-label="La catena dello studio, dalla fonte alla risposta">
         {STATIONS.map((station, i) => (
           <li
             key={station.id}
@@ -466,8 +488,10 @@ export default function FlowField({ className = "" }: { className?: string }) {
               ["--sq" as string]: `${layout.square}px`,
             }}
           >
-            <span className="flow__label">{station.label}</span>
-            <span className="flow__note">{station.note}</span>
+            <Link href={station.href} className="flow__link">
+              <span className="flow__label">{station.label}</span>
+              <span className="flow__note">{station.note}</span>
+            </Link>
           </li>
         ))}
       </ol>

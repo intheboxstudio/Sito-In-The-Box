@@ -114,6 +114,7 @@ export default function RootLayout({
         <a className="skip" href="#main">
           Vai al contenuto
         </a>
+        <div className="grain" aria-hidden="true" />
         <CursorTrail />
         <RevealScope />
         <Nav />

@@ -1,10 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { SERVICES } from "@/data/services";
 import ChapterObject from "./ChapterObject";
+import ServiceMachine from "./ServiceMachine";
 
 export default function Services() {
+  const [active, setActive] = useState(0);
+  const pane = useRef<HTMLDivElement>(null);
+
+  /* whichever service is crossing the upper third of the view is the one
+     being read, and the one the panel runs */
+  useEffect(() => {
+    const items = pane.current?.querySelectorAll("article.chapter");
+    if (!items?.length) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const i = Number((e.target as HTMLElement).dataset.i);
+          if (!Number.isNaN(i)) setActive(i);
+        }
+      },
+      { rootMargin: "-28% 0px -58% 0px", threshold: 0 }
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <section id="servizi" className="py-[var(--section-gap)]">
       <div className="container sticky-stack">
@@ -15,16 +39,18 @@ export default function Services() {
             fa ciascuno e la prova che esiste.
           </p>
 
-          <ol className="mt-xl hidden border-t border-rule lg:block" data-reveal>
+          <ServiceMachine index={active} />
+
+          <ol className="index mt-lg hidden lg:block" data-reveal>
             {SERVICES.map((service, i) => (
-              <li key={service.slug} className="border-b border-rule">
-                <a
-                  href={`#servizio-${service.slug}`}
-                  className="flex items-baseline gap-md py-sm text-sm text-ink-2 transition-colors duration-200 hover:text-accent"
-                >
-                  <span className="num w-6 shrink-0 text-muted">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
+              <li
+                key={service.slug}
+                className="index__row"
+                data-on={i === active ? "" : undefined}
+              >
+                <a href={`#servizio-${service.slug}`} className="index__link">
+                  <span className="index__tick" />
+                  <span className="num index__num">{String(i + 1).padStart(2, "0")}</span>
                   {service.title}
                 </a>
               </li>
@@ -32,11 +58,12 @@ export default function Services() {
           </ol>
         </div>
 
-        <div className="pane-scroll">
+        <div className="pane-scroll" ref={pane}>
           {SERVICES.map((service, i) => (
             <article
               key={service.slug}
               id={`servizio-${service.slug}`}
+              data-i={i}
               className="chapter scroll-mt-[120px]"
               data-reveal
             >

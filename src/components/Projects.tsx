@@ -2,6 +2,7 @@ import { getIndex } from "@/lib/blog/store";
 import ActivityChart, { type Week } from "./ActivityChart";
 import ChatLink from "./ChatLink";
 import Magnetic from "./Magnetic";
+import OpenSign from "./OpenSign";
 
 /** Monday of the week a date falls in, as a UTC day key. */
 function weekStart(iso: string): Date {
@@ -49,6 +50,8 @@ export default async function Projects() {
         <p className="lead mt-lg max-w-[46ch] text-ink-2" data-reveal>
           Tre cose che girano adesso, mentre leggi questa pagina.
         </p>
+
+        <OpenSign />
 
         <div className="bento mt-3xl">
           {/* the case, given the weight it deserves */}
