@@ -3,7 +3,7 @@
  * signature: Fonti → Agente editoriale → Clone & social → Segretaria AI, wired together with current running the wires
  * axes: dark/serif-display + grotesk/warm · posture: cinematic · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: R, the canvas and the pinned chapters are the risk; both pause off-screen, hold a still frame under reduced motion and need no script to show their content */
-/* Hallmark · the client asked for this pass explicitly: the first build let the Floor's restraint win over a brief that named animation a core requirement. Hallmark is kept here as the anti-slop net (no invented metrics, no logo wall, no emoji icons, focus on everything; gradient text is waived once, on p.lead, as a reading indicator and not as decoration) and no longer as the art direction. */
+/* Hallmark · the client asked for this pass explicitly: the first build let the Floor's restraint win over a brief that named animation a core requirement. Hallmark is kept here as the anti-slop net (no invented metrics, no logo wall, no emoji icons, focus on everything, no gradient text) and no longer as the art direction. */
 /* Hallmark · waive 12 · the hero holds a moving canvas · it is the subject the brief named, it stops off-screen and under reduced motion */
 /* Hallmark · waive 22 · --mask-on · it is a mask stop, not a colour: a mask reads only the alpha channel, and giving it chroma would mean nothing */
 /* Hallmark · answered F20 · /blog · the last row's count is whatever the agent published that week */
@@ -12,7 +12,6 @@
 /* Hallmark · waive 79 · the inner pages · the band under the head is the head's own closing space, not a gap left by a missing visual */
 /* Hallmark · waive 77 · the inner pages · each is one subject (the posts, the questions, the form, the policy, one service); padding them out to six sections would be filler */
 /* Hallmark · waive 78 · /contatti, /privacy, /servizi/* · the small heads are item titles at --text-title inside a list, not section heads */
-/* Hallmark · waive 2b · a single-hue ramp built from each element's own currentColor, floored at 20% and passing 40 and 41 at both ends · on the reading sections the ramp is not decoration: it is the scroll position made visible on the lines being read, it carries no second hue, it settles on the colour the design already gave that text, and it is handed back a solid colour under forced colours, in print and on any engine without view() timelines */
 /* Hallmark · answered F8 · rail + chapter + drift + progress + slot + lead · the client asked three times for choreography on every section, not one moment; each is scroll-linked, moves only transform, translate, clip-path or opacity, hides no content with scripting off, and stops under reduced motion */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
@@ -405,78 +404,39 @@
   }
 
   /* ================ the text writes itself as you reach it =============== */
-  /* Every run of body copy in the four reading sections is dim until you get
-     to it, then a narrow edge sweeps down it and leaves it at full strength:
-     line by line, in reading order, tied to where the scroll is and not to a
-     single entrance. The ramp is built from each element's own currentColor,
-     so it carries no second hue and lands exactly on the colour the design
-     already gave that text, on the dark bands and on the paper one alike.
-     The paint is clipped to the glyphs, so nothing moves and no layout runs.
+  /* The copy in the reading sections is written out top to bottom the first
+     time it lands, and then it is simply there.
 
-     Lit is the resting state and the dim end lives only inside the keyframes,
-     with no backwards fill: an engine that accepts the syntax but never runs
-     the timeline simply shows the text, instead of leaving it at a fifth of
-     the ink forever. That is what happened on a phone, and unreadable text is
-     the worst way for an effect to fail. It is also handed back a solid fill
-     under forced colours, in print, with scripting off and under reduced
-     motion. */
-  @supports (background-clip: text) and (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .js main p.lead,
-      .js #servizi .chapter p,
-      .js #servizi .chapter li,
-      .js #progetti .panel p,
-      .js #progetti .fact dd,
-      .js #come-lavoro .rail__body p,
-      .js #per-chi .swap__gone,
-      .js #per-chi .swap__instead {
-        background-image: linear-gradient(
-          180deg,
-          currentColor 0%,
-          currentColor 44%,
-          color-mix(in oklab, currentColor 20%, transparent) 57%,
-          color-mix(in oklab, currentColor 20%, transparent) 100%
-        );
-        background-size: 100% 250%;
-        background-position: 0 0;
-        background-repeat: no-repeat;
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-        animation: text-reads linear forwards;
-        animation-timeline: view();
-        animation-range: cover 0% cover 50%;
-      }
-      @keyframes text-reads {
-        from { background-position: 0 100%; }
-        to { background-position: 0 0; }
-      }
-      @media (forced-colors: active) {
-        .js main p.lead,
-        .js #servizi .chapter p,
-        .js #servizi .chapter li,
-        .js #progetti .panel p,
-        .js #progetti .fact dd,
-        .js #come-lavoro .rail__body p,
-        .js #per-chi .swap__gone,
-        .js #per-chi .swap__instead {
-          background-image: none;
-          -webkit-text-fill-color: currentColor;
-        }
-      }
-    }
+     It was a scroll-linked ramp before: dim until the scroll carried it, lit
+     after. Twice on a real phone it stayed dim, because its brightness hung
+     off a view() timeline the engine accepted and never ran. Nothing about
+     whether a word can be read may depend on an animation. So the ink is at
+     full strength the whole way and only the reveal moves, on the same
+     observer that already carries the rest of the page: either a line has
+     been written or it has not, and what is written is readable. */
+  .js #servizi .chapter[data-reveal] p,
+  .js #progetti .panel[data-reveal] p,
+  .js #progetti .panel[data-reveal] .fact dd,
+  .js #per-chi .swap__card[data-reveal] .swap__gone,
+  .js #per-chi .swap__card[data-reveal] .swap__instead {
+    clip-path: inset(-0.3em -0.4em 110% -0.4em);
+    transition: clip-path 780ms var(--ease-out) calc(var(--d, 0ms) + 170ms);
   }
-  @media print {
-    .js main p.lead,
-    .js #servizi .chapter p,
-    .js #servizi .chapter li,
-    .js #progetti .panel p,
-    .js #progetti .fact dd,
-    .js #come-lavoro .rail__body p,
-    .js #per-chi .swap__gone,
-    .js #per-chi .swap__instead {
-      background-image: none;
-      -webkit-text-fill-color: currentColor;
+  .js #servizi .chapter[data-reveal].is-in p,
+  .js #progetti .panel[data-reveal].is-in p,
+  .js #progetti .panel[data-reveal].is-in .fact dd,
+  .js #per-chi .swap__card[data-reveal].is-in .swap__gone,
+  .js #per-chi .swap__card[data-reveal].is-in .swap__instead {
+    clip-path: inset(-0.3em -0.4em -0.4em -0.4em);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js #servizi .chapter[data-reveal] p,
+    .js #progetti .panel[data-reveal] p,
+    .js #progetti .panel[data-reveal] .fact dd,
+    .js #per-chi .swap__card[data-reveal] .swap__gone,
+    .js #per-chi .swap__card[data-reveal] .swap__instead {
+      clip-path: none;
+      transition: none;
     }
   }
 
