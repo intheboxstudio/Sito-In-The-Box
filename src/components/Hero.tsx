@@ -34,7 +34,7 @@ export default function Hero() {
               {CONTACT.primaryLabel}
             </Link>
           </Magnetic>
-          <Magnetic strength={0.2}>
+          <Magnetic>
             <a href="#servizi" className="btn btn--quiet">
               Guarda i sistemi in azione
             </a>

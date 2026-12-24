@@ -543,9 +543,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-xs);
-    font-size: var(--text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--text-sm);
     color: var(--color-muted);
   }
   .swap__label--on { color: var(--color-accent); }
@@ -745,6 +743,88 @@
   .photo { margin: 0; border-radius: var(--radius-card); overflow: hidden; }
   .photo img { filter: contrast(1.06) brightness(0.98) saturate(0.92); }
 
+  /* The blog's latest piece, given the full width above the archive grid:
+     the picture wide, then the title and the summary side by side so the
+     block reads as one spread instead of a tall stack. */
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+  .feature__shot {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    overflow: hidden;
+  }
+  .feature__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    align-items: start;
+  }
+  .feature__title {
+    font-size: var(--text-display-s);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    min-width: 0;
+    transition: color 220ms ease;
+  }
+  .feature:hover .feature__title,
+  .feature:focus-visible .feature__title { color: var(--color-accent); }
+  .feature__excerpt {
+    max-width: 54ch;
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .feature__more {
+    position: relative;
+    display: inline-block;
+    font-size: var(--text-md);
+    color: var(--color-accent);
+  }
+  .feature__more::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -3px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 320ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .feature:hover .feature__more::after,
+  .feature:focus-visible .feature__more::after { transform: scaleX(1); }
+  .feature__shot {
+    transition: box-shadow 360ms ease, border-color 360ms ease;
+    border: 1px solid transparent;
+  }
+  .feature:hover .feature__shot {
+    border-color: var(--color-rule-2);
+    box-shadow: var(--shadow-lift);
+  }
+
+  /* on a phone the feature head steps down: still clearly the lead piece,
+     without eating four lines of a 375px screen */
+  @media (max-width: 40rem) {
+    .feature__title { font-size: var(--text-2xl); line-height: 1.12; }
+  }
+  @media (min-width: 60rem) {
+    .feature { gap: var(--space-2xl); }
+    .feature__body {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feature__title,
+    .feature__more::after,
+    .feature__shot { transition: none; }
+  }
+
   /* The portrait drifts a little against the page. It is a scroll-driven CSS
      animation, so the browser runs it off the main thread and it costs the
      frame budget nothing; the scale is there only to keep the drift inside
@@ -764,12 +844,10 @@
   }
   .caption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 
-  /* the line above the name: where he works and at what, in one breath */
-  .about__eyebrow {
-    margin-bottom: var(--space-sm);
-    font-size: var(--text-xs);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  /* under the name: where he works and at what, in one breath */
+  .about__where {
+    margin-top: var(--space-xs);
+    font-size: var(--text-sm);
     color: var(--color-accent);
   }
 

@@ -20,15 +20,14 @@ export default function About() {
         </figure>
 
         <div className="about__say">
-          <p className="about__eyebrow" data-reveal>
-            {`${CONTACT.city} — AI Systems & Social Media`}
-          </p>
           <h2 data-reveal>Marco Losso.</h2>
+          <p className="about__where" data-reveal>
+            {`${CONTACT.city} — AI, automazioni e social media`}
+          </p>
           <p className="lead mt-lg max-w-[46ch] text-ink-2" data-reveal>
-            Unisco codice e comunicazione: progetto agenti AI e automazioni su
-            misura, ma gestisco anche social e copywriting. È per questo che i
-            sistemi che costruisco non si limitano a funzionare bene — sanno
-            davvero come parlare ai tuoi clienti.
+            Un esperto di intelligenze artificiali e Agenti AI, un Social Media
+            Manager e Copywriter, e un esperto nella creazione e manutenzione di
+            siti internet WordPress e HTML.
           </p>
           <p className="mt-lg max-w-[52ch] text-ink-2" data-reveal>
             Lavoro in prima persona, senza filtri: niente account manager e

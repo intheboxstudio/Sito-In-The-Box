@@ -81,8 +81,37 @@ export default function FlowField({ className = "" }: { className?: string }) {
     const RULE = read("--color-rule", "#1f3535");
     const BASE2 = read("--color-base-2", "#061a1a");
 
+    /** A soft round brush, built once per colour. The light is laid down with
+     *  these, additively, so a charge reads as a diffuse glow with no edge
+     *  instead of a row of little dots. The colour is flooded flat and then
+     *  masked by a radial alpha ramp, which keeps this working whatever
+     *  colour space the tokens are written in. */
+    function brush(colour: string) {
+      const size = 128;
+      const s = document.createElement("canvas");
+      s.width = size;
+      s.height = size;
+      const c = s.getContext("2d");
+      if (!c) return s;
+      c.fillStyle = colour;
+      c.fillRect(0, 0, size, size);
+      const g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.16, "rgba(255,255,255,0.64)");
+      g.addColorStop(0.38, "rgba(255,255,255,0.25)");
+      g.addColorStop(0.66, "rgba(255,255,255,0.07)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      c.globalCompositeOperation = "destination-in";
+      c.fillStyle = g;
+      c.fillRect(0, 0, size, size);
+      return s;
+    }
+    const BRUSH = { lime: brush(LIME), blue: brush(BLUE), spark: brush(SPARK) };
+
     let width = 0;
     let height = 0;
+    let dpr = 1;
+    let wireLayer: HTMLCanvasElement | null = null;
     let square = 44;
     let samples: Sample[] = [];
     let total = 1;
@@ -149,6 +178,44 @@ export default function FlowField({ className = "" }: { className?: string }) {
 
       samples = pts;
       total = Math.max(w, 1);
+      bakeWires();
+    }
+
+    /** The wire is a soft band, not a hairline: it is blurred once into its
+     *  own layer at resize and then stamped each frame, so the blur costs
+     *  nothing per frame and the path keeps no hard edge anywhere. */
+    function bakeWires() {
+      const layer = document.createElement("canvas");
+      layer.width = Math.max(1, Math.round(width * dpr));
+      layer.height = Math.max(1, Math.round(height * dpr));
+      const g = layer.getContext("2d");
+      if (!g) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.strokeStyle = LIME;
+      g.lineCap = "round";
+      g.lineJoin = "round";
+      g.beginPath();
+      let drawing = false;
+      for (const p of samples) {
+        if (p.station >= 0) {
+          drawing = false;
+          continue;
+        }
+        if (!drawing) {
+          g.moveTo(p.x, p.y);
+          drawing = true;
+        } else g.lineTo(p.x, p.y);
+      }
+      g.filter = "blur(8px)";
+      g.globalAlpha = 0.6;
+      g.lineWidth = 6;
+      g.stroke();
+      g.filter = "blur(2.5px)";
+      g.globalAlpha = 0.5;
+      g.lineWidth = 1.6;
+      g.stroke();
+      g.filter = "none";
+      wireLayer = layer;
     }
 
     function at(s: number): Sample {
@@ -165,9 +232,9 @@ export default function FlowField({ className = "" }: { className?: string }) {
 
     function resize() {
       const rect = wrap!.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       width = rect.width;
       height = rect.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       canvas!.width = Math.round(width * dpr);
       canvas!.height = Math.round(height * dpr);
       canvas!.style.width = `${width}px`;
@@ -198,26 +265,14 @@ export default function FlowField({ className = "" }: { className?: string }) {
       ctx!.globalAlpha = 1;
     }
 
-    /** The wires only: the path minus the stretches inside components. */
+    /** The baked band, laid down as light rather than ink. */
     function wires() {
-      ctx!.strokeStyle = LIME;
-      ctx!.globalAlpha = 0.24;
-      ctx!.lineWidth = 1.4;
-      ctx!.lineCap = "round";
-      ctx!.beginPath();
-      let drawing = false;
-      for (const p of samples) {
-        if (p.station >= 0) {
-          drawing = false;
-          continue;
-        }
-        if (!drawing) {
-          ctx!.moveTo(p.x, p.y);
-          drawing = true;
-        } else ctx!.lineTo(p.x, p.y);
-      }
-      ctx!.stroke();
-      ctx!.globalAlpha = 1;
+      if (!wireLayer) return;
+      ctx!.save();
+      ctx!.globalCompositeOperation = "lighter";
+      ctx!.globalAlpha = 0.42;
+      ctx!.drawImage(wireLayer, 0, 0, width, height);
+      ctx!.restore();
     }
 
     function components() {
@@ -280,42 +335,49 @@ export default function FlowField({ className = "" }: { className?: string }) {
       });
     }
 
-    /** The charges, drawn after the component bodies so the light shows
-     *  inside the square it is crossing. */
+    /** The charges: a diffuse head trailing a very light wake. Every mark is
+     *  the soft brush, drawn additively, so the overlapping stamps blend into
+     *  one continuous glow instead of reading as beads on a string. */
     function charges(now: number) {
       const head0 = (now / 1000) * SPEED;
       const gap = total / CHARGES;
-      const steps = 30;
-      const tailLen = Math.max(90, square * 3);
+      const steps = 26;
+      const tail = Math.max(120, square * 3.6);
+      const k = width > 700 ? 1 : 0.76;
 
-      for (let c = 0; c < CHARGES; c++) {
-        const colour = c % 2 === 0 ? LIME : BLUE;
-        const headS = head0 + c * gap;
+      ctx!.save();
+      ctx!.globalCompositeOperation = "lighter";
+
+      for (let i = 0; i < CHARGES; i++) {
+        const soft = i % 2 === 0 ? BRUSH.lime : BRUSH.blue;
+        const headS = head0 + i * gap;
         const head = at(headS);
         if (head.station >= 0) glow[head.station] = 1;
 
-        for (let k = steps; k >= 0; k--) {
-          const p = at(headS - (k / steps) * tailLen);
-          const fade = 1 - k / steps;
+        for (let t = steps; t >= 0; t--) {
+          const p = at(headS - (t / steps) * tail);
+          const fade = 1 - t / steps;
           const inside = p.station >= 0;
-          const rad = (0.8 + fade * (inside ? 3.8 : 2.4)) * (width > 700 ? 1 : 0.8);
-          ctx!.globalAlpha = (inside ? fade * 0.92 : fade * fade * 0.88);
-          ctx!.fillStyle = fade > 0.82 ? SPARK : colour;
-          if (fade > (inside ? 0.6 : 0.86)) {
-            ctx!.save();
-            ctx!.shadowColor = colour;
-            ctx!.shadowBlur = inside ? 22 : 13;
-            ctx!.beginPath();
-            ctx!.arc(p.x, p.y, rad, 0, Math.PI * 2);
-            ctx!.fill();
-            ctx!.restore();
-          } else {
-            ctx!.beginPath();
-            ctx!.arc(p.x, p.y, rad, 0, Math.PI * 2);
-            ctx!.fill();
-          }
+          // wide and faint at the back, wider and warmer at the head
+          const r = (16 + fade * (inside ? 30 : 22)) * k;
+          ctx!.globalAlpha = fade * fade * (inside ? 0.15 : 0.1);
+          ctx!.drawImage(soft, p.x - r, p.y - r, r * 2, r * 2);
         }
+
+        // the head is three soft layers rather than a point: a wide halo, a
+        // body and a warm centre. Nothing in it has an edge to resolve, so
+        // it reads as a lit smudge travelling the wire.
+        const b = (head.station >= 0 ? 1.2 : 1) * k;
+        const stamp = (img: CanvasImageSource, rad: number, alpha: number) => {
+          ctx!.globalAlpha = alpha;
+          ctx!.drawImage(img, head.x - rad * b, head.y - rad * b, rad * 2 * b, rad * 2 * b);
+        };
+        stamp(soft, 44, 0.09);
+        stamp(soft, 21, 0.15);
+        stamp(BRUSH.spark, 9, 0.28);
       }
+
+      ctx!.restore();
       ctx!.globalAlpha = 1;
     }
 
@@ -330,10 +392,10 @@ export default function FlowField({ className = "" }: { className?: string }) {
       ctx!.translate((pointer.x - 0.5) * 24, (pointer.y - 0.5) * 16);
       board();
       wires();
-      charges(now);
       components();
-      // the heads again, over the bodies, so a charge inside a component is
-      // never hidden by it
+      // the light last, and only once: it is additive, so a second pass
+      // would simply double it. Over the bodies, a charge crossing a
+      // component lights it from the inside instead of hiding behind it.
       charges(now);
       ctx!.restore();
     }

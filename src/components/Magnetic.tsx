@@ -14,13 +14,17 @@ export default function Magnetic({
   children,
   padding = 90,
   strength = 3.2,
+  limit = 20,
   className = "",
 }: {
   children: ReactNode;
   /** How far outside the box the pull starts, in px. */
   padding?: number;
-  /** The element moves 1/strength of the cursor's offset. */
+  /** The element moves 1/strength of the cursor's offset. Below 1 it would
+   *  throw the control across the page, so it is floored at 1. */
   strength?: number;
+  /** The furthest the control may travel from its own box, in px. */
+  limit?: number;
   className?: string;
 }) {
   const wrap = useRef<HTMLSpanElement>(null);
@@ -35,6 +39,11 @@ export default function Magnetic({
       ).matches
     )
       return;
+
+    // a magnet nudges; it never relocates. Whatever is passed in, the pull
+    // stays small and bounded.
+    const pull = Math.max(1, strength);
+    const cap = Math.max(0, limit);
 
     inner.style.willChange = "transform";
     let active = false;
@@ -54,9 +63,15 @@ export default function Magnetic({
           active = true;
           inner!.style.transition = "transform 300ms cubic-bezier(0.2, 0.7, 0.3, 1)";
         }
-        inner!.style.transform = `translate3d(${(dx / strength).toFixed(1)}px, ${(
-          dy / strength
-        ).toFixed(1)}px, 0)`;
+        let ox = dx / pull;
+        let oy = dy / pull;
+        // clamp radially, so the direction of the pull survives the cap
+        const reach = Math.hypot(ox, oy);
+        if (reach > cap) {
+          ox = (ox / reach) * cap;
+          oy = (oy / reach) * cap;
+        }
+        inner!.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0)`;
       } else if (active) {
         active = false;
         inner!.style.transition = "transform 600ms cubic-bezier(0.2, 0.9, 0.2, 1)";
@@ -75,7 +90,7 @@ export default function Magnetic({
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
     };
-  }, [padding, strength]);
+  }, [padding, strength, limit]);
 
   return (
     <span ref={wrap} className={`magnet ${className}`}>
