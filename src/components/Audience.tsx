@@ -22,8 +22,8 @@ export default function Audience() {
       <div className="container">
         <h2 data-reveal>Cosa sparisce dalla tua settimana.</h2>
         <p className="lead mt-lg max-w-[44ch] text-ink-2" data-reveal>
-          Da sinistra a destra: quello che fai adesso a mano, e cosa resta
-          quando il sistema è acceso.
+          Dall&rsquo;alto in basso: quello che fai adesso a mano, e cosa resta quando
+          il sistema è acceso.
         </p>
 
         <div className="swap mt-3xl">
@@ -33,13 +33,36 @@ export default function Audience() {
                 {item.who}
               </h3>
 
-              <p className="swap__gone">{item.gone}</p>
+              <div className="swap__step">
+                <p className="swap__label">Prima</p>
+                <p className="swap__gone">{item.gone}</p>
+              </div>
 
-              <p className="swap__arrow" aria-hidden="true">
+              <div className="swap__split" aria-hidden="true">
                 <span />
-              </p>
+              </div>
 
-              <p className="swap__instead">{item.instead}</p>
+              <div className="swap__step">
+                <p className="swap__label swap__label--on">
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 13 13"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M6.5 1.6v9.8M2.6 7.5l3.9 3.9 3.9-3.9"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  Con il sistema
+                </p>
+                <p className="swap__instead">{item.instead}</p>
+              </div>
             </article>
           ))}
         </div>

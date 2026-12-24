@@ -3,7 +3,7 @@ import { Instrument_Serif, Geist, Geist_Mono } from "next/font/google";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
-import Spotlight from "@/components/Spotlight";
+import CursorTrail from "@/components/CursorTrail";
 import RevealScope from "@/components/RevealScope";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
@@ -114,7 +114,7 @@ export default function RootLayout({
         <a className="skip" href="#main">
           Vai al contenuto
         </a>
-        <Spotlight />
+        <CursorTrail />
         <RevealScope />
         <Nav />
         {children}

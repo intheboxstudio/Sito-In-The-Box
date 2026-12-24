@@ -245,14 +245,30 @@
     to { transform: translateY(0); opacity: 1; }
   }
 
-  /* one scroll reveal for the sections, never more */
+  /* One scroll reveal for the sections, never more. An element says which way
+     it comes in (--rx / --ry), how far out of focus it starts (--rb) and when
+     (--d, set by RevealScope so a row of cards lands as a run rather than all
+     at once). Only opacity, transform and filter ever move. */
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(18px);
-    transition: opacity var(--dur-long) var(--ease-out),
-      transform var(--dur-long) var(--ease-out);
+    transform: translate3d(var(--rx, 0px), var(--ry, 18px), 0);
+    filter: blur(var(--rb, 0px));
+    transition: opacity var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+      transform var(--dur-reveal) var(--ease-out) var(--d, 0ms),
+      filter var(--dur-reveal) var(--ease-out) var(--d, 0ms);
   }
-  .js [data-reveal].is-in { opacity: 1; transform: none; }
+  .js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
+
+  /* Heads come out of a slight blur into focus: the move that reads as made
+     rather than faded. Kept to heads, where the text is large enough to be
+     worth the raster pass, and off anything that clips its own children. */
+  .js h1[data-reveal], .js h2[data-reveal] { --ry: 26px; --rb: 8px; }
+  .js p[data-reveal] { --ry: 20px; }
+  .js figure[data-reveal], .js [data-reveal].panel { --ry: 34px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
+  }
 
 
 
@@ -267,35 +283,21 @@
     }
   }
 
-  /* ===================== the light under the cursor ===================== */
+  /* ======================== the trail of the cursor ======================== */
 
-  /* One fixed layer under everything, moved only with translate3d. It fades
-     away over the pale band, where a glow would just muddy the paper. */
-  .spotlight {
+  /* One canvas over the page, never under a pointer event. It is drawn only
+     while the hand is moving: the points expire on their own, so within half
+     a second of the cursor stopping there is nothing left on it. The element
+     exists only where a fine pointer and motion are both welcome. */
+  .cursor-trail {
     position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    width: 1px;
-    height: 1px;
+    inset: 0;
+    z-index: var(--z-tooltip);
     pointer-events: none;
-    opacity: 0;
-    transition: opacity var(--dur-reveal) var(--ease-out);
+    display: none;
   }
-  .spotlight::before {
-    content: "";
-    position: absolute;
-    left: -29rem;
-    top: -29rem;
-    width: 58rem;
-    height: 58rem;
-    border-radius: 50%;
-    background: radial-gradient(
-      circle closest-side,
-      color-mix(in oklab, var(--color-accent) 17%, transparent),
-      color-mix(in oklab, var(--color-signal) 9%, transparent) 40%,
-      transparent 70%
-    );
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .cursor-trail { display: block; }
   }
   .band-paper { position: relative; z-index: var(--z-raised); }
 
@@ -376,6 +378,26 @@
     transition: r var(--dur-short) var(--ease-out);
   }
 
+  /* The week the travelling head has just reached: a ring that opens and
+     goes, and a core that lights for an instant inside the hollow dot. Both
+     are driven from the script with the Web Animations API, so a point can
+     flare again on the next pass without a reflow. */
+  .chart__halo {
+    fill: var(--color-accent);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    pointer-events: none;
+  }
+  .chart__spark {
+    fill: var(--color-spark);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* the head itself: a gradient, not a filter, so the loop stays composited */
+  .chart__runner { opacity: 0; pointer-events: none; }
+  .chart__runner-core { fill: var(--color-spark); }
+
   .chart.is-live .chart__line {
     animation: chart-draw 1500ms var(--ease-out) forwards;
   }
@@ -397,6 +419,7 @@
     .chart.is-live .chart__line,
     .chart.is-live .chart__area,
     .chart.is-live .chart__dot { animation: none; }
+    .chart__runner, .chart__halo, .chart__spark { display: none; }
   }
 
 
@@ -423,31 +446,29 @@
   }
   .process__head .em { font-style: italic; color: var(--color-accent); }
 
+  /* the track is a sibling of the list, not a child: an <ol> takes only <li> */
+  .rail-wrap { position: relative; }
   .rail { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); }
-  /* the hairline the steps are strung on */
-  .rail::before {
-    content: "";
+  /* The line the steps are strung on. Its two ends are measured off the first
+     and last plate, so it starts at the centre of 01 and stops at the centre
+     of 04 and can never overshoot either, at any width or text length. The
+     fill above it is scrubbed by the real scroll position. */
+  .rail__track {
     position: absolute;
-    left: 1.25rem;
-    top: 1.25rem;
-    bottom: 3rem;
+    left: calc(1.25rem - 1px);
     width: 2px;
-    background: linear-gradient(
-      to bottom,
-      var(--color-accent),
-      color-mix(in oklab, var(--color-accent) 22%, transparent)
-    );
-    transform-origin: top;
+    border-radius: 2px;
+    background: var(--color-rule);
+    overflow: hidden;
+    pointer-events: none;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      .rail::before {
-        animation: rail-fill linear both;
-        animation-timeline: view();
-        animation-range: entry 70% cover 65%;
-      }
-      @keyframes rail-fill { from { scale: 1 0; } to { scale: 1 1; } }
-    }
+  .rail__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: top center;
+    background: var(--color-accent);
+    box-shadow: 0 0 10px color-mix(in oklab, var(--color-accent) 60%, transparent);
   }
 
   .rail__step {
@@ -489,46 +510,82 @@
     padding: var(--space-xl);
     display: flex;
     flex-direction: column;
+    gap: var(--space-lg);
     transition: transform var(--dur-short) var(--ease-out),
       border-color var(--dur-short) var(--ease-out),
       box-shadow var(--dur-short) var(--ease-out);
+  }
+  /* The three cards share one set of rows, so the label, the rule and the
+     line that replaces it sit at the same height across all three however
+     long each card's text runs. Without this the rules land wherever the
+     copy happens to end and the row reads as three unrelated cards. */
+  @media (min-width: 48rem) {
+    .swap { grid-template-rows: repeat(4, auto); }
+    .swap__card {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
   }
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .swap__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
   }
   .swap__card:hover { border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-rule)); }
 
-  .swap__gone {
-    margin-top: var(--space-lg);
-    font-size: var(--text-sm);
+  /* Both halves are read, not one crossed out: the week as it runs now has to
+     stay legible for the week beside it to mean anything. The weight does the
+     work instead — the "now" sits at body size in ink-2, the "after" a step
+     up in full ink with the accent on its label. */
+  /* align-content: start, or the stretched subgrid row spreads the label
+     away from its own text and the three cards stop lining up */
+  .swap__step { display: grid; align-content: start; gap: var(--space-2xs); }
+  .swap__label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--color-muted);
-    text-decoration: line-through;
-    text-decoration-color: color-mix(in oklab, var(--color-warn) 70%, transparent);
-    text-decoration-thickness: 1.5px;
   }
-  /* a short accent tick that shoots across the card when it is hovered */
-  .swap__arrow {
-    margin: var(--space-lg) 0;
-    width: 3rem;
+  .swap__label--on { color: var(--color-accent); }
+  .swap__label svg { flex: none; }
+  .swap__gone {
+    font-size: var(--text-sm);
+    color: var(--color-ink-2);
+    text-wrap: pretty;
+  }
+  .swap__instead {
+    font-size: var(--text-md);
+    line-height: 1.45;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+
+  /* the divider between the two halves: a hairline with an accent head that
+     runs out of it when the card is pointed at */
+  .swap__split {
+    position: relative;
     height: 1px;
     background: var(--color-rule);
-    position: relative;
   }
-  .swap__arrow span {
+  .swap__split span {
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 0;
+    width: 3rem;
+    height: 1px;
     background: linear-gradient(
       to right,
       var(--color-accent),
-      color-mix(in oklab, var(--color-accent) 25%, transparent)
+      color-mix(in oklab, var(--color-accent) 20%, transparent)
     );
     transform: scaleX(0);
     transform-origin: left;
     transition: transform var(--dur-long) var(--ease-out);
   }
-  .swap__card.is-in .swap__arrow span { transform: scaleX(1); }
-  .swap__card:hover .swap__arrow span { transform: scaleX(7.5); }
-  .swap__instead { font-size: var(--text-sm); color: var(--color-ink); margin-top: auto; }
+  .swap__card.is-in .swap__split span { transform: scaleX(1); }
+  .swap__card:hover .swap__split span { transform: scaleX(4.4); }
 
   /* the service chapters answer the pointer too */
   @media (hover: hover) {
@@ -602,21 +659,55 @@
       box-shadow var(--dur-long) var(--ease-out);
   }
 
-  /* the step's mark is filled from the start: a dark green plate with a white
-     numeral, which holds up on the pale band without needing a hover */
+  /* The step's plate waits for the line. Until the fill reaches it the plate
+     is an outline with ink-2 on the band; when it arrives the plate fills and
+     the numeral takes the ink made for it. Both states carry their own
+     contrast, so no frame of the change is unreadable. */
   .step-mark {
     display: inline-grid;
     place-items: center;
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 9px;
+    border: 1.5px solid color-mix(in oklab, var(--color-accent) 45%, transparent);
     font-family: var(--font-body);
     font-size: 0.9375rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
+    background: transparent;
+    color: var(--color-ink-2);
+    transition: background-color var(--dur-long) var(--ease-out),
+      border-color var(--dur-long) var(--ease-out),
+      color var(--dur-long) var(--ease-out),
+      box-shadow var(--dur-long) var(--ease-out);
+  }
+  .rail__step.is-active .step-mark {
     background: var(--color-accent);
+    border-color: var(--color-accent);
     color: var(--color-accent-ink);
+    box-shadow: var(--shadow-glow);
+  }
+  /* the text arrives with its own number, not before it. Only applied once
+     the rail has measured itself, so with no script every step is simply up. */
+  .rail--live .rail__body {
+    opacity: 0.4;
+    transform: translate3d(0, 8px, 0);
+    transition: opacity var(--dur-long) var(--ease-out),
+      transform var(--dur-long) var(--ease-out);
+  }
+  .rail--live .rail__step.is-active .rail__body { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rail__step.is-active .step-mark { animation: step-pop 560ms var(--ease-out); }
+    @keyframes step-pop {
+      0% { transform: scale(1); }
+      34% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rail--live .rail__body { opacity: 1; transform: none; transition: none; }
   }
 
   @supports (animation-timeline: view()) {
@@ -653,7 +744,34 @@
 
   .photo { margin: 0; border-radius: var(--radius-card); overflow: hidden; }
   .photo img { filter: contrast(1.06) brightness(0.98) saturate(0.92); }
+
+  /* The portrait drifts a little against the page. It is a scroll-driven CSS
+     animation, so the browser runs it off the main thread and it costs the
+     frame budget nothing; the scale is there only to keep the drift inside
+     the frame. Engines without view() timelines get the still, which is fine. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .photo--drift img {
+        animation: photo-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+      @keyframes photo-drift {
+        from { transform: translate3d(0, -3.2%, 0) scale(1.08); }
+        to { transform: translate3d(0, 3.2%, 0) scale(1.08); }
+      }
+    }
+  }
   .caption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
+
+  /* the line above the name: where he works and at what, in one breath */
+  .about__eyebrow {
+    margin-bottom: var(--space-sm);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
 
   .prose-officina {
     max-width: 68ch;
