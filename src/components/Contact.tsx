@@ -1,3 +1,4 @@
+import Words from "./Words";
 import Link from "next/link";
 import { CONTACT } from "@/data/contact";
 import Magnetic from "./Magnetic";
@@ -7,10 +8,13 @@ export default function Contact() {
     <section id="contatti" className="border-t border-rule bg-base-2 py-[var(--section-gap-s)]">
       <div className="container grid gap-xl lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-end">
         <div>
-          <h2 data-reveal>Raccontami cosa ripeti ogni giorno.</h2>
+          <h2 className="head-words" data-reveal>
+            <Words text="Partiamo da quello che rifai ogni giorno." />
+          </h2>
           <p className="lead mt-lg text-ink-2" data-reveal>
-            Ti dico se c’è qualcosa da automatizzare e da dove partirei.
-            Rispondo io, di persona.
+            Scrivimi la parte più ripetitiva del tuo lavoro: ti dico se si può
+            togliere di mezzo, con cosa, e quanto ci vuole. E se non vale la
+            pena, te lo dico lo stesso.
           </p>
           <Magnetic className="mt-xl">
             <a

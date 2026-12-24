@@ -28,10 +28,26 @@ export default function ServiceMachine({ index }: { index: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const want = useRef(index);
+  const first = useRef(true);
 
-  // the scene the panel should be running; the loop below reads it each frame
+  /* The screen blanks, changes channel and comes back. Drawing two scenes
+     at once never reads as a crossfade — every primitive sets its own alpha,
+     so the two just pile up — and the blank is what a panel switching source
+     would do anyway. */
   useEffect(() => {
-    want.current = index;
+    const el = canvasRef.current;
+    if (!el) return;
+    if (first.current) {
+      first.current = false;
+      want.current = index;
+      return;
+    }
+    el.classList.add("is-swapping");
+    const t = window.setTimeout(() => {
+      want.current = index;
+      el.classList.remove("is-swapping");
+    }, 170);
+    return () => window.clearTimeout(t);
   }, [index]);
 
   useEffect(() => {
@@ -77,9 +93,6 @@ export default function ServiceMachine({ index }: { index: number }) {
     let h = 0;
     let raf = 0;
     let visible = true;
-    let shown = want.current; // what is drawn
-    let fade = 1; // 1 = settled on `shown`
-    let prev = shown;
     let t0 = 0;
 
     /* ---------------------------------------------------------------- bits */
@@ -340,25 +353,9 @@ export default function ServiceMachine({ index }: { index: number }) {
       if (!t0) t0 = now;
       const t = (now - t0) / 1000;
 
-      if (want.current !== shown) {
-        prev = shown;
-        shown = want.current;
-        fade = 0;
-      }
-      if (fade < 1) fade = Math.min(1, fade + 1 / 16);
-
       ctx!.clearRect(0, 0, w, h);
       grid();
-      if (fade < 1) {
-        ctx!.save();
-        ctx!.globalAlpha = 1 - fade;
-        PAINT[SCENES[prev]](t);
-        ctx!.restore();
-      }
-      ctx!.save();
-      ctx!.globalAlpha = fade;
-      PAINT[SCENES[shown]](t);
-      ctx!.restore();
+      PAINT[SCENES[want.current]](t);
     }
 
     function resize() {

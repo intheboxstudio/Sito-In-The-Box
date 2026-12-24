@@ -1,5 +1,6 @@
 "use client";
 
+import Words from "./Words";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SERVICES } from "@/data/services";
@@ -33,7 +34,9 @@ export default function Services() {
     <section id="servizi" className="py-[var(--section-gap)]">
       <div className="container sticky-stack">
         <div className="pane-sticky">
-          <h2 data-reveal>Sei modi di togliersi lavoro dalle mani.</h2>
+          <h2 className="head-words" data-reveal>
+            <Words text="Sei modi di togliersi lavoro dalle mani." />
+          </h2>
           <p className="lead mt-lg text-ink-2" data-reveal>
             Ognuno è un sistema che gira da solo una volta acceso. Sotto, cosa
             fa ciascuno e la prova che esiste.

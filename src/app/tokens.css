@@ -40,7 +40,7 @@
 
   /* --- the two currents --- */
   --color-accent: oklch(87% 0.185 128);
-  --color-accent-hi: oklch(92% 0.16 130);
+  --color-accent-hi: oklch(79% 0.195 133);
   --color-accent-ink: oklch(20% 0.06 132);
   --color-accent-soft: oklch(30% 0.07 130);
   --color-signal: oklch(68% 0.15 250);

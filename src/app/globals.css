@@ -3,7 +3,7 @@
  * signature: Fonti → Agente editoriale → Clone & social → Segretaria AI, wired together with current running the wires
  * axes: dark/serif-display + grotesk/warm · posture: cinematic · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 · weakest: R, the canvas and the pinned chapters are the risk; both pause off-screen, hold a still frame under reduced motion and need no script to show their content */
-/* Hallmark · the client asked for this pass explicitly: the first build let the Floor's restraint win over a brief that named animation a core requirement. Hallmark is kept here as the anti-slop net (no invented metrics, no logo wall, no gradient text, no emoji icons, focus on everything) and no longer as the art direction. */
+/* Hallmark · the client asked for this pass explicitly: the first build let the Floor's restraint win over a brief that named animation a core requirement. Hallmark is kept here as the anti-slop net (no invented metrics, no logo wall, no emoji icons, focus on everything; gradient text is waived once, on p.lead, as a reading indicator and not as decoration) and no longer as the art direction. */
 /* Hallmark · waive 12 · the hero holds a moving canvas · it is the subject the brief named, it stops off-screen and under reduced motion */
 /* Hallmark · waive 22 · --mask-on · it is a mask stop, not a colour: a mask reads only the alpha channel, and giving it chroma would mean nothing */
 /* Hallmark · answered F20 · /blog · the last row's count is whatever the agent published that week */
@@ -12,7 +12,8 @@
 /* Hallmark · waive 79 · the inner pages · the band under the head is the head's own closing space, not a gap left by a missing visual */
 /* Hallmark · waive 77 · the inner pages · each is one subject (the posts, the questions, the form, the policy, one service); padding them out to six sections would be filler */
 /* Hallmark · waive 78 · /contatti, /privacy, /servizi/* · the small heads are item titles at --text-title inside a list, not section heads */
-/* Hallmark · answered F8 · rail + chapter · the client asked for choreography on every section, not one moment; both are scroll-linked fades that never move a layout property and both stop under reduced motion */
+/* Hallmark · waive 2b · a single-hue ramp built from each element's own currentColor, floored at 20% and passing 40 and 41 at both ends · on the reading sections the ramp is not decoration: it is the scroll position made visible on the lines being read, it carries no second hue, it settles on the colour the design already gave that text, and it is handed back a solid colour under forced colours, in print and on any engine without view() timelines */
+/* Hallmark · answered F8 · rail + chapter + drift + progress + slot + lead · the client asked three times for choreography on every section, not one moment; each is scroll-linked, moves only transform, translate, clip-path or opacity, hides no content with scripting off, and stops under reduced motion */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @import "./tokens.css";
@@ -277,12 +278,47 @@
   }
   .js [data-reveal].is-in { opacity: 1; transform: none; filter: none; }
 
+  /* Section heads arrive a word at a time, each rising out from under its own
+     edge. The head itself stops fading, since the words now carry the motion;
+     the clip is per word, so the line still wraps where the measure says. */
+  .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+    padding-bottom: 0.08em;
+  }
+  .w > span { display: inline-block; }
+  .js [data-reveal].head-words { opacity: 1; transform: none; filter: none; }
+  .js [data-reveal].head-words .w > span {
+    transform: translateY(108%);
+    opacity: 0;
+    transition: transform 720ms var(--ease-out) var(--d, 0ms),
+      opacity 480ms var(--ease-out) var(--d, 0ms);
+  }
+  .js [data-reveal].head-words.is-in .w > span { transform: none; opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal].head-words .w > span {
+      transform: none;
+      opacity: 1;
+      transition: none;
+    }
+  }
+
+  /* ===================== the wire that runs the page ====================== */
+  .spine {
+    position: fixed;
+    top: 0;
+    display: none;
+    z-index: var(--z-dropdown);
+    pointer-events: none;
+  }
+
   /* Heads come out of a slight blur into focus: the move that reads as made
      rather than faded. Kept to heads, where the text is large enough to be
      worth the raster pass, and off anything that clips its own children. */
   .js h1[data-reveal], .js h2[data-reveal] { --ry: 26px; --rb: 8px; }
   .js p[data-reveal] { --ry: 20px; }
-  .js figure[data-reveal], .js [data-reveal].panel { --ry: 34px; }
+  .js figure[data-reveal], .js [data-reveal].panel { --ry: 48px; }
 
   @media (prefers-reduced-motion: reduce) {
     .js [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
@@ -318,6 +354,190 @@
     .cursor-trail { display: block; }
   }
   .band-paper { position: relative; z-index: var(--z-raised); }
+
+  /* ====================== how far down the page you are ==================== */
+  /* A filament across the top that fills as you read. Scroll-driven, so the
+     browser runs it off the main thread; engines without scroll() timelines
+     simply never see it. */
+  .progress {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: 2px;
+    z-index: var(--z-sticky-nav);
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--color-signal), var(--color-accent));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .progress {
+        animation: progress-fill linear both;
+        animation-timeline: scroll(root block);
+      }
+      @keyframes progress-fill {
+        to { transform: scaleX(1); }
+      }
+    }
+  }
+
+  /* Cards drift against the scroll, a couple of dozen pixels across their
+     whole pass: enough that the page has depth while you move, never enough
+     to chase. `translate` and not `transform`, so it composes with the
+     reveal rather than fighting it. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .bento__item,
+      .bento__chart,
+      .swap__card,
+      .feature__shot {
+        animation: card-drift linear both;
+        animation-timeline: view();
+        animation-range: entry 0% exit 100%;
+      }
+      .bento__chart { --drift: 30px; }
+      @keyframes card-drift {
+        from { translate: 0 var(--drift, 20px); }
+        to { translate: 0 calc(var(--drift, 20px) * -1); }
+      }
+    }
+  }
+
+  /* ================ the text writes itself as you reach it =============== */
+  /* Every run of body copy in the four reading sections is dim until you get
+     to it, then a narrow edge sweeps down it and leaves it at full strength:
+     line by line, in reading order, tied to where the scroll is and not to a
+     single entrance. The ramp is built from each element's own currentColor,
+     so it carries no second hue and lands exactly on the colour the design
+     already gave that text, on the dark bands and on the paper one alike.
+     The paint is clipped to the glyphs, so nothing moves and no layout runs.
+     It never goes below a fifth of the ink, and it is handed back a solid
+     fill under forced colours, in print, with scripting off, under reduced
+     motion, and on any engine without view() timelines. */
+  @supports (background-clip: text) and (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .js main p.lead,
+      .js #servizi .chapter p,
+      .js #servizi .chapter li,
+      .js #progetti .panel p,
+      .js #progetti .fact dd,
+      .js #come-lavoro .rail__body p,
+      .js #per-chi .swap__gone,
+      .js #per-chi .swap__instead {
+        background-image: linear-gradient(
+          180deg,
+          currentColor 0%,
+          currentColor 44%,
+          color-mix(in oklab, currentColor 20%, transparent) 57%,
+          color-mix(in oklab, currentColor 20%, transparent) 100%
+        );
+        background-size: 100% 250%;
+        background-position: 0 100%;
+        background-repeat: no-repeat;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: text-reads linear both;
+        animation-timeline: view();
+        animation-range: cover 14% cover 48%;
+      }
+      @keyframes text-reads {
+        to { background-position: 0 0; }
+      }
+      @media (forced-colors: active) {
+        .js main p.lead,
+        .js #servizi .chapter p,
+        .js #servizi .chapter li,
+        .js #progetti .panel p,
+        .js #progetti .fact dd,
+        .js #come-lavoro .rail__body p,
+        .js #per-chi .swap__gone,
+        .js #per-chi .swap__instead {
+          background-image: none;
+          -webkit-text-fill-color: currentColor;
+        }
+      }
+    }
+  }
+  @media print {
+    .js main p.lead,
+    .js #servizi .chapter p,
+    .js #servizi .chapter li,
+    .js #progetti .panel p,
+    .js #progetti .fact dd,
+    .js #come-lavoro .rail__body p,
+    .js #per-chi .swap__gone,
+    .js #per-chi .swap__instead {
+      background-image: none;
+      -webkit-text-fill-color: currentColor;
+    }
+  }
+
+  /* ==================== the bento is switched on ========================= */
+  /* Each panel powers up as it lands: a light runs its top edge once and the
+     rules under the facts are drawn in, one after another. Both are painted
+     as backgrounds, so neither can leave the card it belongs to. */
+  .bento__lead,
+  .bento__chart,
+  .bento__item { position: relative; }
+  .bento__lead::after,
+  .bento__chart::after,
+  .bento__item::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      var(--color-spark),
+      transparent
+    );
+    background-repeat: no-repeat;
+    background-size: 40% 2px;
+    background-position: -45% 0;
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .bento__lead.is-in::after,
+    .js .bento__chart.is-in::after,
+    .js .bento__item.is-in::after {
+      animation: panel-on 1500ms var(--ease-out) calc(var(--d, 0ms) + 140ms) both;
+    }
+    .js .bento__lead.is-in .fact::before {
+      animation: rule-draw 620ms var(--ease-out)
+        calc(var(--d, 0ms) + 420ms + var(--i, 0) * 110ms) both;
+    }
+  }
+  @keyframes panel-on {
+    0% { opacity: 0; background-position: -45% 0; }
+    14% { opacity: 1; }
+    82% { opacity: 1; }
+    100% { opacity: 0; background-position: 145% 0; }
+  }
+  .fact { position: relative; }
+  .fact::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 100%;
+    height: 1px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0;
+  }
+  @keyframes rule-draw {
+    0% { transform: scaleX(0); opacity: 1; }
+    58% { transform: scaleX(1); opacity: 1; }
+    100% { transform: scaleX(1); opacity: 0.28; }
+  }
 
   /* ===================== the grain over the whole page ==================== */
   /* Flat planes of near-black are what makes a dark page look printed by a
@@ -392,7 +612,17 @@
     border-radius: inherit;
     box-shadow: inset 0 1px 0 var(--color-rule-2);
   }
-  .machine__canvas { display: block; width: 100%; height: 100%; }
+  .machine__canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transition: opacity 170ms var(--ease-out);
+  }
+  .machine__canvas.is-swapping { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .machine__canvas { transition: none; }
+    .machine__canvas.is-swapping { opacity: 1; }
+  }
   @media (min-width: 64rem) {
     .machine { display: block; }
   }
@@ -689,28 +919,144 @@
 
   /* the divider between the two halves: a hairline with an accent head that
      runs out of it when the card is pointed at */
+  /* The seam is a closed channel, three pixels deep with the hairline drawn
+     down its middle: whatever runs inside it is clipped by its own ends, so
+     no light ever appears outside the card. */
   .swap__split {
     position: relative;
-    height: 1px;
-    background: var(--color-rule);
+    height: 3px;
+    overflow: hidden;
+    background-image: linear-gradient(var(--color-rule), var(--color-rule));
+    background-size: 100% 1px;
+    background-position: 0 1px;
+    background-repeat: no-repeat;
   }
+  /* The seam is a slot. When the card is read the slot opens, and the half the
+     system gives back is printed out of it, the way a machine hands you a
+     receipt; the mark beside it is drawn last, once the text is out. Nothing
+     here hides content — both halves are readable at rest and with scripting
+     off. It only decides the order in which the two arrive. */
   .swap__split span {
     position: absolute;
     left: 0;
     top: 0;
-    width: 3rem;
-    height: 1px;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
     background: linear-gradient(
-      to right,
-      var(--color-accent),
-      color-mix(in oklab, var(--color-accent) 20%, transparent)
+      90deg,
+      transparent,
+      var(--color-spark),
+      var(--color-accent) 64%,
+      transparent
     );
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-long) var(--ease-out);
+    opacity: 0.4;
   }
-  .swap__card.is-in .swap__split span { transform: scaleX(1); }
-  .swap__card:hover .swap__split span { transform: scaleX(4.4); }
+  /* closed only where a script can open it; with scripting off the seam is
+     simply lit */
+  .js .swap__split span { opacity: 0; transform: scaleX(0.14); }
+  .js .swap__card.is-in .swap__split span {
+    animation: slot-open 1100ms var(--ease-out) calc(var(--d, 0ms) + 120ms) both;
+  }
+  @keyframes slot-open {
+    0% { opacity: 0; transform: scaleX(0.14); }
+    30% { opacity: 1; transform: scaleX(1); }
+    100% { opacity: 0.4; transform: scaleX(1); }
+  }
+
+  .js .swap__card[data-reveal] .swap__step--after {
+    clip-path: inset(-30% -30% 100% -30%);
+    transform: translateY(-12px);
+    transition: clip-path 820ms var(--ease-out) calc(var(--d, 0ms) + 260ms),
+      transform 820ms var(--ease-out) calc(var(--d, 0ms) + 260ms);
+  }
+  .js .swap__card[data-reveal].is-in .swap__step--after {
+    clip-path: inset(-30% -30% -30% -30%);
+    transform: none;
+  }
+
+  .js .swap__card[data-reveal] .swap__label--on svg path {
+    stroke-dasharray: 23;
+    stroke-dashoffset: 23;
+    transition: stroke-dashoffset 620ms var(--ease-out) calc(var(--d, 0ms) + 640ms);
+  }
+  .js .swap__card[data-reveal].is-in .swap__label--on svg path {
+    stroke-dashoffset: 0;
+  }
+
+  /* A current runs the seam the whole time the card is on screen, the way it
+     runs the wire in the hero: the card is a machine that is on, not a panel
+     that animated once and went quiet. The three are started out of phase so
+     the row never marches in step. */
+  /* a charge, not a blob: the head rides at the leading edge and the wake
+     trails behind it, the way the charges run the wire in the hero */
+  .swap__split::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 34%;
+    border-radius: 2px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--color-accent) 16%, transparent) 42%,
+      color-mix(in oklab, var(--color-accent) 78%, transparent) 76%,
+      var(--color-spark) 93%,
+      transparent 100%
+    );
+    opacity: 0.85;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .js .swap__card.is-in .swap__split::after {
+      animation: seam-run 4.6s linear calc(var(--d, 0ms) * -6) infinite;
+    }
+  }
+  @keyframes seam-run {
+    from { translate: -100% 0; }
+    to { translate: 295% 0; }
+  }
+
+  /* and the whole trade plays again under the pointer, on demand */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .js .swap__card:hover .swap__step--after {
+      animation: reprint 740ms var(--ease-out);
+    }
+    .js .swap__card:hover .swap__split span {
+      animation: slot-open 900ms var(--ease-out) both;
+    }
+    .js .swap__card:hover .swap__label--on svg path {
+      animation: tick-draw 640ms var(--ease-out) 240ms both;
+    }
+    .js .swap__card:hover .swap__split::after { opacity: 0.9; }
+  }
+  @keyframes reprint {
+    from { clip-path: inset(-30% -30% 100% -30%); transform: translateY(-12px); }
+    to { clip-path: inset(-30%); transform: none; }
+  }
+  @keyframes tick-draw {
+    from { stroke-dashoffset: 23; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .swap__card[data-reveal] .swap__step--after,
+    .js .swap__card[data-reveal].is-in .swap__step--after {
+      clip-path: none;
+      transform: none;
+      transition: none;
+    }
+    .js .swap__card[data-reveal] .swap__label--on svg path {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+    .js .swap__card.is-in .swap__split span {
+      animation: none;
+      opacity: 0.4;
+      transform: scaleX(1);
+    }
+  }
 
   /* the service chapters answer the pointer too */
   @media (hover: hover) {

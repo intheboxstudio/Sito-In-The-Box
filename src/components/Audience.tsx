@@ -1,3 +1,5 @@
+import Words from "./Words";
+
 const CASES = [
   {
     who: "Aziende e PMI",
@@ -20,7 +22,9 @@ export default function Audience() {
   return (
     <section id="per-chi" className="bg-base-2 py-[var(--section-gap-s)]">
       <div className="container">
-        <h2 data-reveal>Cosa sparisce dalla tua settimana.</h2>
+        <h2 className="head-words" data-reveal>
+            <Words text="Cosa sparisce dalla tua settimana." />
+          </h2>
         <p className="lead mt-lg max-w-[44ch] text-ink-2" data-reveal>
           Dall&rsquo;alto in basso: quello che fai adesso a mano, e cosa resta quando
           il sistema è acceso.
@@ -42,7 +46,7 @@ export default function Audience() {
                 <span />
               </div>
 
-              <div className="swap__step">
+              <div className="swap__step swap__step--after">
                 <p className="swap__label swap__label--on">
                   <svg
                     width="13"

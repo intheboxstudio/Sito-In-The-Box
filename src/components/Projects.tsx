@@ -1,3 +1,4 @@
+import Words from "./Words";
 import { getIndex } from "@/lib/blog/store";
 import ActivityChart, { type Week } from "./ActivityChart";
 import ChatLink from "./ChatLink";
@@ -46,7 +47,9 @@ export default async function Projects() {
   return (
     <section id="progetti" className="bg-base-2 py-[var(--section-gap-s)]">
       <div className="container">
-        <h2 data-reveal>Sistemi in produzione, non demo.</h2>
+        <h2 className="head-words" data-reveal>
+            <Words text="Sistemi in produzione, non demo." />
+          </h2>
         <p className="lead mt-lg max-w-[46ch] text-ink-2" data-reveal>
           Tre cose che girano adesso, mentre leggi questa pagina.
         </p>
@@ -73,8 +76,12 @@ export default async function Projects() {
                 ["Ritmo", "3 articoli a settimana"],
                 ["Lavoro umano", "Nessuno, dopo l'avvio"],
                 ["Dove", "parafarmaciaemy.it"],
-              ].map(([k, v]) => (
-                <div key={k} className="border-t border-rule pt-sm">
+              ].map(([k, v], i) => (
+                <div
+                  key={k}
+                  className="fact border-t border-rule pt-sm"
+                  style={{ ["--i" as string]: i }}
+                >
                   <dt className="text-sm text-muted">{k}</dt>
                   <dd className="mt-3xs text-ink">{v}</dd>
                 </div>

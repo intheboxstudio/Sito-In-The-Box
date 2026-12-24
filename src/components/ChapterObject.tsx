@@ -46,6 +46,7 @@ export default function ChapterObject({ slug }: { slug: string }) {
         {LEAVES_YOUR_DESK.map((item) => (
           <li
             key={item}
+            data-reveal
             className="border-b border-rule py-sm text-sm text-ink-2"
           >
             {item}
@@ -61,6 +62,7 @@ export default function ChapterObject({ slug }: { slug: string }) {
         {ONE_FLOW.map(([what, when]) => (
           <div
             key={what}
+            data-reveal
             className="flex items-baseline justify-between gap-md border-b border-rule py-sm"
           >
             <dt className="text-sm text-ink-2">{what}</dt>

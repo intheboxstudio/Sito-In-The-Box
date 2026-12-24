@@ -4,6 +4,7 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import "./globals.css";
 import Nav from "@/components/Nav";
 import CursorTrail from "@/components/CursorTrail";
+import Spine from "@/components/Spine";
 import RevealScope from "@/components/RevealScope";
 import Footer from "@/components/Footer";
 import ChatWidget from "@/components/ChatWidget";
@@ -114,6 +115,8 @@ export default function RootLayout({
         <a className="skip" href="#main">
           Vai al contenuto
         </a>
+        <Spine />
+        <div className="progress" aria-hidden="true" />
         <div className="grain" aria-hidden="true" />
         <CursorTrail />
         <RevealScope />

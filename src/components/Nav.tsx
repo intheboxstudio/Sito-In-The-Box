@@ -34,8 +34,13 @@ export default function Nav() {
 
   return (
     <header
-      className={`sticky top-0 z-[300] transition-colors duration-200 ${
-        settled ? "bg-base/92 border-b border-rule backdrop-saturate-150" : "bg-transparent"
+      /* The border is always there and only its colour changes. Added on
+         settle instead, it starts from currentColor — the near-white ink — and
+         flashes a white rule under the bar before the transition darkens it. */
+      className={`sticky top-0 z-[300] border-b transition-colors duration-200 ${
+        settled
+          ? "border-rule bg-base/92 backdrop-saturate-150"
+          : "border-transparent bg-transparent"
       }`}
       style={{ ["--banner-height" as string]: "72px" }}
     >
