@@ -1,94 +1,143 @@
-"use client";
+import { getIndex } from "@/lib/blog/store";
+import ActivityChart, { type Week } from "./ActivityChart";
+import ChatLink from "./ChatLink";
+import Magnetic from "./Magnetic";
 
-const OTHER_WORK = [
-  {
-    title: "L'assistente di questo sito",
-    kind: "Chatbot su misura",
-    where: "qui, in basso a destra",
-    line: "Conosce servizi, processo e FAQ dello studio e risponde con il tono del brand.",
-    action: "chat" as const,
-    href: "#",
-  },
-  {
-    title: "Crypto Report Bot",
-    kind: "Bot di analisi",
-    where: "github.com/intheboxstudio",
-    line: "Incrocia gruppi Telegram, profili X e canali YouTube con l'andamento reale dei mercati.",
-    action: "link" as const,
-    href: "https://github.com/intheboxstudio/report_crypto_bot",
-  },
-];
+/** Monday of the week a date falls in, as a UTC day key. */
+function weekStart(iso: string): Date {
+  const d = new Date(iso);
+  const day = (d.getUTCDay() + 6) % 7;
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day));
+}
 
-export default function Projects() {
+const SHORT = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+
+/**
+ * The last ten weeks of the agent's output, from the blog index itself.
+ * A week the agent did not publish shows as a zero, because it was one.
+ */
+function lastWeeks(dates: string[], span = 10): Week[] {
+  const counts = new Map<string, number>();
+  for (const iso of dates) {
+    const key = weekStart(iso).toISOString().slice(0, 10);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const thisWeek = weekStart(new Date().toISOString());
+  const out: Week[] = [];
+  for (let i = span - 1; i >= 0; i--) {
+    const d = new Date(thisWeek);
+    d.setUTCDate(d.getUTCDate() - i * 7);
+    const key = d.toISOString().slice(0, 10);
+    out.push({
+      iso: key,
+      label: `${d.getUTCDate()} ${SHORT[d.getUTCMonth()]}`,
+      count: counts.get(key) ?? 0,
+    });
+  }
+  return out;
+}
+
+export default async function Projects() {
+  const posts = await getIndex({ revalidateSeconds: 300 });
+  const weeks = lastWeeks(posts.map((p) => p.publishedAt));
+  const hasRun = weeks.some((w) => w.count > 0);
+
   return (
     <section id="progetti" className="bg-base-2 py-[var(--section-gap-s)]">
       <div className="container">
-        <h2>Sistemi in produzione, non demo.</h2>
+        <h2 data-reveal>Sistemi in produzione, non demo.</h2>
+        <p className="lead mt-lg max-w-[46ch] text-ink-2" data-reveal>
+          Tre cose che girano adesso, mentre leggi questa pagina.
+        </p>
 
-        <article className="mt-2xl grid gap-xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start">
-          <div>
-            <h3 className="text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.1]">
-              Parafarmacia Emy
+        <div className="bento mt-3xl">
+          {/* the case, given the weight it deserves */}
+          <article className="bento__lead panel" data-reveal>
+            <h3 className="text-[clamp(1.6rem,2.8vw,2.5rem)] leading-[1.06] tracking-[-0.025em]">
+              Un blog che si scrive da solo, tre volte a settimana.
             </h3>
-            <p className="mt-md max-w-[56ch] text-ink-2">
-              Un agente cerca online i problemi reali su cui la gente fa
-              domande, studia le fonti, scrive l’articolo con la sua
-              immagine e lo pubblica. Tre volte a settimana, da mesi, senza che
-              nessuno in farmacia apra un editor. Ogni pezzo si chiude con tre
-              prodotti in vendita al banco.
+            <p className="mt-sm text-sm text-muted">Parafarmacia Emy, dal 2025</p>
+            <p className="mt-lg max-w-[54ch] text-ink-2">
+              Un agente cerca online i problemi reali su cui la gente fa domande,
+              studia le fonti, scrive l&rsquo;articolo con la sua immagine e lo
+              pubblica. Da mesi, senza che nessuno in farmacia apra un editor.
+              Ogni pezzo si chiude con tre prodotti in vendita al banco.
             </p>
-            <a
-              href="https://parafarmaciaemy.it"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--quiet mt-lg whitespace-nowrap"
-            >
-              Leggi quello che ha scritto
-            </a>
-          </div>
 
-          <dl className="border-t border-rule lg:mt-sm">
-            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
-              <dt className="text-muted">Cosa fa</dt>
-              <dd className="text-right text-ink-2">Blog scritto da un agente</dd>
-            </div>
-            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
-              <dt className="text-muted">Ritmo</dt>
-              <dd className="num text-right text-ink-2">3 articoli a settimana</dd>
-            </div>
-            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
-              <dt className="text-muted">Lavoro umano</dt>
-              <dd className="text-right text-ink-2">Nessuno, dopo l’avvio</dd>
-            </div>
-            <div className="flex justify-between gap-md border-b border-rule py-sm text-sm">
-              <dt className="text-muted">Dove</dt>
-              <dd className="text-right text-ink-2">parafarmaciaemy.it</dd>
-            </div>
-          </dl>
-        </article>
+            <dl className="mt-xl grid gap-x-lg gap-y-md sm:grid-cols-2">
+              {[
+                ["Cosa fa", "Blog scritto da un agente"],
+                ["Ritmo", "3 articoli a settimana"],
+                ["Lavoro umano", "Nessuno, dopo l'avvio"],
+                ["Dove", "parafarmaciaemy.it"],
+              ].map(([k, v]) => (
+                <div key={k} className="border-t border-rule pt-sm">
+                  <dt className="text-sm text-muted">{k}</dt>
+                  <dd className="mt-3xs text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
 
-        <ul className="mt-2xl border-t border-rule">
-          {OTHER_WORK.map((work) => (
-            <li key={work.title} className="border-b border-rule">
+            <Magnetic className="mt-xl">
               <a
-                href={work.href}
-                {...(work.action === "chat"
-                  ? {
-                      onClick: (e: React.MouseEvent) => {
-                        e.preventDefault();
-                        window.dispatchEvent(new Event("open-chat-widget"));
-                      },
-                    }
-                  : { target: "_blank", rel: "noopener noreferrer" })}
-                className="group grid gap-xs py-lg transition-colors duration-200 hover:text-accent lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_minmax(0,3fr)] lg:items-baseline lg:gap-md"
+                href="https://www.parafarmaciaemy.it/blog/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn"
               >
-                <h3 className="text-title">{work.title}</h3>
-                <p className="text-sm text-ink-2">{work.line}</p>
-                <span className="text-sm text-muted lg:text-right">{work.where}</span>
+                Leggi quello che ha scritto
               </a>
-            </li>
-          ))}
-        </ul>
+            </Magnetic>
+          </article>
+
+          {/* the proof, drawn live from this site's own blog */}
+          {hasRun && (
+            <article className="bento__chart panel" data-reveal>
+              <h3 className="text-title">Lo stesso sistema, acceso qui.</h3>
+              <p className="mt-xs text-sm text-muted">Il blog di questo sito</p>
+              <ActivityChart
+                weeks={weeks}
+                total={weeks.reduce((n, w) => n + w.count, 0)}
+              />
+              <p className="mt-sm text-sm text-muted">
+                Articoli pubblicati per settimana, dall&rsquo;indice reale del blog.
+              </p>
+            </article>
+          )}
+
+          <article className="bento__item panel" data-reveal>
+            <h3 className="text-title">L&rsquo;assistente di questo sito</h3>
+            <p className="mt-xs text-sm text-muted">Chatbot su misura</p>
+            <p className="mt-sm text-sm text-ink-2">
+              Conosce servizi, processo e FAQ dello studio e risponde con il tono
+              del brand.
+            </p>
+            <Magnetic className="mt-lg">
+              <ChatLink className="btn btn--quiet" ask="Cosa sai fare?">
+                Provalo adesso
+              </ChatLink>
+            </Magnetic>
+          </article>
+
+          <article className="bento__item panel" data-reveal>
+            <h3 className="text-title">Crypto Report Bot</h3>
+            <p className="mt-xs text-sm text-muted">Bot di analisi</p>
+            <p className="mt-sm text-sm text-ink-2">
+              Incrocia gruppi Telegram, profili X e canali YouTube con
+              l&rsquo;andamento reale dei mercati.
+            </p>
+            <Magnetic className="mt-lg">
+              <a
+                href="https://github.com/intheboxstudio/report_crypto_bot"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--quiet"
+              >
+                Vedi il codice
+              </a>
+            </Magnetic>
+          </article>
+        </div>
       </div>
     </section>
   );

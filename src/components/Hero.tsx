@@ -35,7 +35,7 @@ export default function Hero() {
             </Link>
           </Magnetic>
           <Magnetic strength={0.2}>
-            <a href="#servizi" className="btn btn--quiet whitespace-nowrap">
+            <a href="#servizi" className="btn btn--quiet">
               Guarda i sistemi in azione
             </a>
           </Magnetic>

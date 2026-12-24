@@ -6,6 +6,8 @@ import Audience from "@/components/Audience";
 import About from "@/components/About";
 import Contact from "@/components/Contact";
 
+export const revalidate = 300;
+
 export default function Home() {
   return (
     <main id="main">

@@ -393,10 +393,11 @@ export default function FlowField({ className = "" }: { className?: string }) {
       <canvas ref={canvasRef} aria-hidden="true" className="flow__canvas" />
 
       <ol className="flow__stations">
-        {STATIONS.map((station) => (
+        {STATIONS.map((station, i) => (
           <li
             key={station.id}
             className="flow__station"
+            data-side={i % 2 === 1 ? "up" : "down"}
             style={{
               left: `${(0.5 + (station.x - 0.5) * layout.spread) * 100}%`,
               top: `${(0.5 + (station.y - 0.5) * layout.squash) * 100}%`,

@@ -12,6 +12,7 @@
 /* Hallmark · waive 79 · the inner pages · the band under the head is the head's own closing space, not a gap left by a missing visual */
 /* Hallmark · waive 77 · the inner pages · each is one subject (the posts, the questions, the form, the policy, one service); padding them out to six sections would be filler */
 /* Hallmark · waive 78 · /contatti, /privacy, /servizi/* · the small heads are item titles at --text-title inside a list, not section heads */
+/* Hallmark · answered F8 · rail + chapter · the client asked for choreography on every section, not one moment; both are scroll-linked fades that never move a layout property and both stop under reduced motion */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @import "./tokens.css";
@@ -207,6 +208,14 @@
     color: var(--color-muted);
   }
 
+  /* On a narrow screen four names on one side of the wire collide, so they
+     alternate above and below it instead. */
+  @media (max-width: 64rem) {
+    .flow__station[data-side="up"] {
+      margin-top: 0;
+      translate: -50% calc(-100% - var(--sq, 44px) / 2 - var(--space-sm));
+    }
+  }
   @media (max-width: 60rem) {
     .flow__note { display: none; }
     .flow__station { max-width: 7rem; }
@@ -245,6 +254,289 @@
   }
   .js [data-reveal].is-in { opacity: 1; transform: none; }
 
+
+
+  /* A button that refuses to wrap sets a min-content floor and drags its
+     whole card off a 320px screen. The label is kept whole and on one line;
+     the control gives up some type size and padding instead. */
+  @media (max-width: 30rem) {
+    .btn, .btn--quiet {
+      font-size: 0.875rem;
+      padding-inline: var(--space-md);
+      letter-spacing: -0.004em;
+    }
+  }
+
+  /* ===================== the light under the cursor ===================== */
+
+  /* One fixed layer under everything, moved only with translate3d. It fades
+     away over the pale band, where a glow would just muddy the paper. */
+  .spotlight {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--dur-reveal) var(--ease-out);
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    left: -29rem;
+    top: -29rem;
+    width: 58rem;
+    height: 58rem;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle closest-side,
+      color-mix(in oklab, var(--color-accent) 17%, transparent),
+      color-mix(in oklab, var(--color-signal) 9%, transparent) 40%,
+      transparent 70%
+    );
+  }
+  .band-paper { position: relative; z-index: var(--z-raised); }
+
+  /* ======================== the magnetic controls ======================== */
+
+  .magnet { display: inline-flex; max-width: 100%; }
+  .magnet > * { backface-visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .magnet > * { transform: none !important; }
+  }
+
+  /* ============================== the bento ============================== */
+
+  /* Three different cell sizes, so the section reads as a composition and not
+     as a run of equal cards: the case takes the height of the two small ones
+     beside it, and the chart sits on top of them. */
+  .bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  @media (min-width: 64rem) {
+    .bento {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-rows: auto auto;
+      gap: var(--gap-columns);
+    }
+    .bento__lead { grid-column: 1; grid-row: 1 / span 2; }
+    .bento__chart { grid-column: 2; grid-row: 1; }
+    .bento__item { grid-column: 2; grid-row: 2; }
+    .bento__item:last-child { grid-row: 2; }
+  }
+  @media (min-width: 64rem) {
+    /* the two small cards share the lower right cell, side by side */
+    .bento { grid-template-rows: auto auto auto; }
+    .bento__lead { grid-row: 1 / span 3; }
+    .bento__chart { grid-row: 1; }
+    .bento__item:nth-of-type(3) { grid-row: 2; }
+    .bento__item:nth-of-type(4) { grid-row: 3; }
+  }
+  .bento > .panel { padding: var(--space-lg); display: flex; flex-direction: column; }
+  @media (min-width: 40rem) { .bento > .panel { padding: var(--space-xl); } }
+  @media (min-width: 64rem) { .bento__lead { padding: var(--space-2xl); } }
+
+  /* =============================== the chart =============================== */
+
+  .chart { margin-top: var(--space-lg); }
+  .chart__head { min-height: 2.5rem; }
+  .chart__read { display: flex; align-items: baseline; gap: var(--space-xs); flex-wrap: wrap; }
+  .chart__value {
+    font-size: var(--text-title);
+    font-weight: 600;
+    color: var(--color-accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .chart__unit { font-size: var(--text-sm); color: var(--color-ink-2); }
+  .chart__svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart__grid { stroke: var(--color-rule); stroke-width: 1; }
+  .chart__tick {
+    fill: var(--color-muted);
+    font-family: var(--font-body);
+    font-size: 11px;
+    text-anchor: middle;
+  }
+
+  .chart__line {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-dasharray: 1400;
+    stroke-dashoffset: 1400;
+  }
+  .chart__area { opacity: 0; }
+  .chart__dot {
+    fill: var(--color-base);
+    stroke: var(--color-accent);
+    stroke-width: 2;
+    transform-box: fill-box;
+    transform-origin: center;
+    scale: 0;
+    transition: r var(--dur-short) var(--ease-out);
+  }
+
+  .chart.is-live .chart__line {
+    animation: chart-draw 1500ms var(--ease-out) forwards;
+  }
+  .chart.is-live .chart__area {
+    animation: chart-fill var(--dur-reveal) var(--ease-out) 700ms forwards;
+  }
+  .chart.is-live .chart__dot {
+    animation: chart-pop 420ms var(--ease-out) forwards;
+    animation-delay: calc(360ms + var(--i) * 95ms);
+  }
+  @keyframes chart-draw { to { stroke-dashoffset: 0; } }
+  @keyframes chart-fill { to { opacity: 1; } }
+  @keyframes chart-pop { to { scale: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chart__line { stroke-dashoffset: 0; }
+    .chart__area { opacity: 1; }
+    .chart__dot { scale: 1; }
+    .chart.is-live .chart__line,
+    .chart.is-live .chart__area,
+    .chart.is-live .chart__dot { animation: none; }
+  }
+
+
+  /* ========================= how the work goes ========================= */
+
+  /* The statement holds the left column and stays while the four steps run
+     past it; the rail between them fills as they go, so the section is read
+     as one movement instead of four tiles in a row. */
+  .process { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); }
+  @media (min-width: 64rem) {
+    .process {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+      gap: var(--gap-columns);
+      align-items: start;
+    }
+    .process__say { position: sticky; top: calc(var(--banner-height) + var(--space-2xl)); }
+  }
+  .process__head {
+    font-size: clamp(2.25rem, 4.2vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.032em;
+    text-wrap: pretty;
+    max-width: 17ch;
+  }
+  .process__head .em { font-style: italic; color: var(--color-accent); }
+
+  .rail { position: relative; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); }
+  /* the hairline the steps are strung on */
+  .rail::before {
+    content: "";
+    position: absolute;
+    left: 1.25rem;
+    top: 1.25rem;
+    bottom: 3rem;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      var(--color-accent),
+      color-mix(in oklab, var(--color-accent) 22%, transparent)
+    );
+    transform-origin: top;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .rail::before {
+        animation: rail-fill linear both;
+        animation-timeline: view();
+        animation-range: entry 70% cover 65%;
+      }
+      @keyframes rail-fill { from { scale: 1 0; } to { scale: 1 1; } }
+    }
+  }
+
+  .rail__step {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-lg);
+    padding: var(--space-lg) var(--space-lg) var(--space-lg) 0;
+    border-radius: var(--radius-card, 14px);
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+  .rail__step + .rail__step { margin-top: var(--space-md); }
+  @media (hover: hover) {
+    .rail__step:hover { background: color-mix(in oklab, var(--color-accent) 7%, transparent); }
+    .rail__step:hover .step-mark { box-shadow: var(--shadow-glow); }
+  }
+  .rail__body { padding-top: 0.15rem; }
+  .rail__note {
+    margin-top: var(--space-sm);
+    display: inline-block;
+    padding: var(--space-2xs) var(--space-sm);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    background: color-mix(in oklab, var(--color-accent) 6%, transparent);
+  }
+  .step-mark { transition: box-shadow var(--dur-short) var(--ease-out); }
+
+
+  /* ===================== what the week looks like after ===================== */
+
+  /* Three cards, each read top to bottom: the work done by hand, struck
+     through, then the line that replaces it. The rule between them draws
+     itself when the card is hovered, so the swap is something that happens
+     rather than something already stated. */
+  .swap { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+  @media (min-width: 48rem) { .swap { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); } }
+  .swap__card {
+    padding: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--dur-short) var(--ease-out),
+      border-color var(--dur-short) var(--ease-out),
+      box-shadow var(--dur-short) var(--ease-out);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .swap__card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+  }
+  .swap__card:hover { border-color: color-mix(in oklab, var(--color-accent) 40%, var(--color-rule)); }
+
+  .swap__gone {
+    margin-top: var(--space-lg);
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in oklab, var(--color-warn) 70%, transparent);
+    text-decoration-thickness: 1.5px;
+  }
+  /* a short accent tick that shoots across the card when it is hovered */
+  .swap__arrow {
+    margin: var(--space-lg) 0;
+    width: 3rem;
+    height: 1px;
+    background: var(--color-rule);
+    position: relative;
+  }
+  .swap__arrow span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      var(--color-accent),
+      color-mix(in oklab, var(--color-accent) 25%, transparent)
+    );
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-long) var(--ease-out);
+  }
+  .swap__card.is-in .swap__arrow span { transform: scaleX(1); }
+  .swap__card:hover .swap__arrow span { transform: scaleX(7.5); }
+  .swap__instead { font-size: var(--text-sm); color: var(--color-ink); margin-top: auto; }
+
+  /* the service chapters answer the pointer too */
+  @media (hover: hover) {
+    .chapter { transition: border-color var(--dur-short) var(--ease-out); }
+    .chapter:hover { border-top-color: color-mix(in oklab, var(--color-accent) 55%, var(--color-rule)); }
+    .chapter:hover .chapter__num { box-shadow: var(--shadow-glow); }
+  }
+
   /* ============================ the chapters ============================ */
 
   .sticky-stack { display: grid; gap: var(--space-2xl); align-items: start; }
@@ -261,12 +553,48 @@
   .chapter__num {
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--color-accent);
-    border-radius: 7px;
-    font-size: var(--text-xs);
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9px;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    /* never animated: the numeral keeps 12.6:1 on its plate at every frame */
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: none;
+    transition: box-shadow var(--dur-long) var(--ease-out);
+  }
+
+  .step-mark { transition: box-shadow var(--dur-short) var(--ease-out); }
+
+  /* ============================ the chapters ============================ */
+
+  .sticky-stack { display: grid; gap: var(--space-2xl); align-items: start; }
+  @media (min-width: 64rem) {
+    .sticky-stack { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); }
+    .pane-sticky { position: sticky; top: calc(var(--banner-height) + var(--space-2xl)); }
+  }
+  .pane-scroll { display: grid; gap: var(--space-2xl); }
+
+  .chapter { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-xl); }
+  .chapter:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); padding-bottom: var(--space-xl); }
+  /* the chapter is marked the way a component on the board is marked, and
+     the mark fills as the chapter reaches the middle of the screen */
+  .chapter__num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1.5px solid var(--color-accent);
+    border-radius: 9px;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     color: var(--color-accent);
     background: transparent;
     transition: background-color var(--dur-long) var(--ease-out),
@@ -274,29 +602,35 @@
       box-shadow var(--dur-long) var(--ease-out);
   }
 
+  /* the step's mark is filled from the start: a dark green plate with a white
+     numeral, which holds up on the pale band without needing a hover */
   .step-mark {
     display: inline-grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--color-accent);
-    border-radius: 7px;
-    color: var(--color-accent);
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9px;
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
   }
 
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
+      /* the chapter's plate lights as it reaches the middle of the screen:
+         the glow and the lift move, never the two colours */
       .chapter__num {
-        animation: num-fill linear both;
+        animation: num-light linear both;
         animation-timeline: view();
         animation-range: entry 55% cover 42%;
       }
-      @keyframes num-fill {
-        to {
-          background: var(--color-accent);
-          color: var(--color-accent-ink);
-          box-shadow: var(--shadow-glow);
-        }
+      @keyframes num-light {
+        from { box-shadow: none; scale: 0.88; }
+        to { box-shadow: var(--shadow-glow); scale: 1; }
       }
     }
   }

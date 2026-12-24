@@ -1,21 +1,33 @@
 import Link from "next/link";
 import { CONTACT } from "@/data/contact";
+import Magnetic from "./Magnetic";
 
 export default function Contact() {
   return (
     <section id="contatti" className="border-t border-rule bg-base-2 py-[var(--section-gap-s)]">
       <div className="container grid gap-xl lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] lg:items-end">
         <div>
-          <h2>Raccontami cosa ripeti ogni giorno.</h2>
-          <p className="lead mt-lg text-ink-2">
+          <h2 data-reveal>Raccontami cosa ripeti ogni giorno.</h2>
+          <p className="lead mt-lg text-ink-2" data-reveal>
             Ti dico se c’è qualcosa da automatizzare e da dove partirei.
             Rispondo io, di persona.
           </p>
+          <Magnetic className="mt-xl">
+            <a
+              href={CONTACT.primaryHref}
+              className="btn"
+              {...(CONTACT.whatsapp
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
+              {CONTACT.primaryLabel}
+            </a>
+          </Magnetic>
         </div>
 
-        <dl className="border-t border-rule">
+        <dl className="border-t border-rule" data-reveal>
           {CONTACT.whatsapp && (
-            <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-3xs border-b border-rule py-sm">
               <dt className="text-sm text-muted">WhatsApp</dt>
               <dd>
                 <a
@@ -29,7 +41,7 @@ export default function Contact() {
               </dd>
             </div>
           )}
-          <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-3xs border-b border-rule py-sm">
             <dt className="text-sm text-muted">Email</dt>
             <dd>
               <a
@@ -40,7 +52,7 @@ export default function Contact() {
               </a>
             </dd>
           </div>
-          <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-3xs border-b border-rule py-sm">
             <dt className="text-sm text-muted">Modulo</dt>
             <dd>
               <Link
@@ -51,7 +63,7 @@ export default function Contact() {
               </Link>
             </dd>
           </div>
-          <div className="flex items-baseline justify-between gap-md border-b border-rule py-sm">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-md gap-y-3xs border-b border-rule py-sm">
             <dt className="text-sm text-muted">Dove</dt>
             <dd className="text-ink-2">{CONTACT.city}, per tutta Italia</dd>
           </div>

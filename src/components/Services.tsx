@@ -9,13 +9,13 @@ export default function Services() {
     <section id="servizi" className="py-[var(--section-gap)]">
       <div className="container sticky-stack">
         <div className="pane-sticky">
-          <h2>Sei modi di togliersi lavoro dalle mani.</h2>
-          <p className="lead mt-lg text-ink-2">
+          <h2 data-reveal>Sei modi di togliersi lavoro dalle mani.</h2>
+          <p className="lead mt-lg text-ink-2" data-reveal>
             Ognuno è un sistema che gira da solo una volta acceso. Sotto, cosa
             fa ciascuno e la prova che esiste.
           </p>
 
-          <ol className="mt-xl hidden border-t border-rule lg:block">
+          <ol className="mt-xl hidden border-t border-rule lg:block" data-reveal>
             {SERVICES.map((service, i) => (
               <li key={service.slug} className="border-b border-rule">
                 <a
@@ -38,6 +38,7 @@ export default function Services() {
               key={service.slug}
               id={`servizio-${service.slug}`}
               className="chapter scroll-mt-[120px]"
+              data-reveal
             >
               <h3 className="flex items-center gap-md">
                 <span className="chapter__num shrink-0">
