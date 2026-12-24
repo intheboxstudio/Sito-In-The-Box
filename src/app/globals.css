@@ -412,9 +412,14 @@
      so it carries no second hue and lands exactly on the colour the design
      already gave that text, on the dark bands and on the paper one alike.
      The paint is clipped to the glyphs, so nothing moves and no layout runs.
-     It never goes below a fifth of the ink, and it is handed back a solid
-     fill under forced colours, in print, with scripting off, under reduced
-     motion, and on any engine without view() timelines. */
+
+     Lit is the resting state and the dim end lives only inside the keyframes,
+     with no backwards fill: an engine that accepts the syntax but never runs
+     the timeline simply shows the text, instead of leaving it at a fifth of
+     the ink forever. That is what happened on a phone, and unreadable text is
+     the worst way for an effect to fail. It is also handed back a solid fill
+     under forced colours, in print, with scripting off and under reduced
+     motion. */
   @supports (background-clip: text) and (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .js main p.lead,
@@ -433,16 +438,17 @@
           color-mix(in oklab, currentColor 20%, transparent) 100%
         );
         background-size: 100% 250%;
-        background-position: 0 100%;
+        background-position: 0 0;
         background-repeat: no-repeat;
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        animation: text-reads linear both;
+        animation: text-reads linear forwards;
         animation-timeline: view();
-        animation-range: cover 14% cover 48%;
+        animation-range: cover 0% cover 50%;
       }
       @keyframes text-reads {
+        from { background-position: 0 100%; }
         to { background-position: 0 0; }
       }
       @media (forced-colors: active) {
@@ -592,11 +598,11 @@
 
   .machine {
     position: relative;
-    display: none;
+    display: block;
     width: 100%;
-    max-width: 17rem;
+    max-width: 30rem;
     margin-top: var(--space-lg);
-    aspect-ratio: 5 / 4;
+    aspect-ratio: 16 / 10;
     overflow: hidden;
     border: 1px solid var(--color-rule);
     border-radius: var(--radius-card);
@@ -624,7 +630,7 @@
     .machine__canvas.is-swapping { opacity: 1; }
   }
   @media (min-width: 64rem) {
-    .machine { display: block; }
+    .machine { max-width: 17rem; aspect-ratio: 5 / 4; }
   }
 
   /* the index beside it: the service being read is marked, not decorated */
@@ -1067,7 +1073,9 @@
 
   /* ============================ the chapters ============================ */
 
-  .sticky-stack { display: grid; gap: var(--space-2xl); align-items: start; }
+  /* minmax(0, 1fr), or the panel's own max-width sizes the track past the
+     container and the page quietly clips what sticks out */
+  .sticky-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
   @media (min-width: 64rem) {
     .sticky-stack { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); }
     .pane-sticky { position: sticky; top: calc(var(--banner-height) + var(--space-2xl)); }
@@ -1100,7 +1108,9 @@
 
   /* ============================ the chapters ============================ */
 
-  .sticky-stack { display: grid; gap: var(--space-2xl); align-items: start; }
+  /* minmax(0, 1fr), or the panel's own max-width sizes the track past the
+     container and the page quietly clips what sticks out */
+  .sticky-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
   @media (min-width: 64rem) {
     .sticky-stack { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--gap-columns); }
     .pane-sticky { position: sticky; top: calc(var(--banner-height) + var(--space-2xl)); }

@@ -29,6 +29,40 @@ export default function ServiceMachine({ index }: { index: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const want = useRef(index);
   const first = useRef(true);
+  const lead = useRef(false);
+
+  /* On a wide screen the panel follows whichever service is being read, in
+     the pane that sticks beside it. On a narrow one there is no such pane:
+     the panel would show the first scene and stop there. So it takes the
+     lead and runs the six itself. */
+  useEffect(() => {
+    const narrow = window.matchMedia("(max-width: 63.999rem)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer = 0;
+    const sync = () => {
+      window.clearInterval(timer);
+      timer = 0;
+      lead.current = narrow.matches && !still.matches;
+      if (!lead.current) return;
+      timer = window.setInterval(() => {
+        const el = canvasRef.current;
+        if (!el) return;
+        el.classList.add("is-swapping");
+        window.setTimeout(() => {
+          want.current = (want.current + 1) % SCENES.length;
+          el.classList.remove("is-swapping");
+        }, 170);
+      }, 4200);
+    };
+    sync();
+    narrow.addEventListener("change", sync);
+    still.addEventListener("change", sync);
+    return () => {
+      window.clearInterval(timer);
+      narrow.removeEventListener("change", sync);
+      still.removeEventListener("change", sync);
+    };
+  }, []);
 
   /* The screen blanks, changes channel and comes back. Drawing two scenes
      at once never reads as a crossfade — every primitive sets its own alpha,
@@ -37,6 +71,7 @@ export default function ServiceMachine({ index }: { index: number }) {
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
+    if (lead.current) return; // the panel is running its own cycle
     if (first.current) {
       first.current = false;
       want.current = index;
