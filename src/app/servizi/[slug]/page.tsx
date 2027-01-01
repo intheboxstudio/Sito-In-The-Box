@@ -45,11 +45,11 @@ export default async function ServiceDetailPage({
     "@type": "Service",
     name: service.title,
     description: service.tagline,
-    url: `https://intheboxstudio.it/servizi/${service.slug}`,
+    url: `https://www.intheboxstudio.it/servizi/${service.slug}`,
     provider: {
       "@type": "ProfessionalService",
       name: "IN THE BOX STUDIO",
-      url: "https://intheboxstudio.it",
+      url: "https://www.intheboxstudio.it",
     },
     areaServed: [
       { "@type": "City", name: "Reggio Emilia" },

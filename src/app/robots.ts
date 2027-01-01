@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://intheboxstudio.it";
+const BASE_URL = "https://www.intheboxstudio.it";
 
 export default function robots(): MetadataRoute.Robots {
   return {

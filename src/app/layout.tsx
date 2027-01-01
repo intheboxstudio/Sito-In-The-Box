@@ -32,7 +32,7 @@ const machineMono = Geist_Mono({
   display: "swap",
 });
 
-const BASE_URL = "https://intheboxstudio.it";
+const BASE_URL = "https://www.intheboxstudio.it";
 const SITE_TITLE = "IN THE BOX STUDIO | Agenti AI & Automazione Aziendale";
 const SITE_DESCRIPTION =
   "Agenti AI, automazione aziendale e chatbot su misura. Con sede a Reggio Emilia, lavoro con aziende in tutta Italia: cloni virtuali, siti con blog scritti dall'AI, social media management e copywriting.";

@@ -10,7 +10,7 @@ import Reveal from "@/components/Reveal";
 
 export const revalidate = 300;
 
-const BASE_URL = "https://intheboxstudio.it";
+const BASE_URL = "https://www.intheboxstudio.it";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString("it-IT", {
