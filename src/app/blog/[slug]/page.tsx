@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { getPostBySlug } from "@/lib/blog/store";
+import { getIndex, getPostBySlug } from "@/lib/blog/store";
+import { relatedPosts } from "@/lib/blog/related";
 import Reveal from "@/components/Reveal";
 
 export const revalidate = 300;
@@ -58,6 +59,8 @@ export default async function BlogPostPage({
   const post = await getPostBySlug(slug, { revalidateSeconds: 300 });
 
   if (!post) notFound();
+
+  const related = relatedPosts(slug, await getIndex({ revalidateSeconds: 300 }));
 
   const postJsonLd = {
     "@context": "https://schema.org",
@@ -168,6 +171,25 @@ export default async function BlogPostPage({
             ))}
           </ul>
         </div>
+        {related.length > 0 && (
+          <section className="mt-14 border-t border-border pt-10">
+            <h2 className="text-sm font-medium text-muted">Continua a leggere</h2>
+            <ul className="mt-6 grid gap-6 sm:grid-cols-3">
+              {related.map((item) => (
+                <li key={item.slug}>
+                  <Link href={`/blog/${item.slug}`} className="group block">
+                    <span className="block text-xs text-muted">
+                      {formatDate(item.publishedAt)}
+                    </span>
+                    <span className="mt-2 block text-base font-medium leading-snug text-foreground transition-colors group-hover:text-accent">
+                      {item.title}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </main>
   );

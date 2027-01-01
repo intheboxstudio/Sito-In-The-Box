@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { fetchRecentNews } from "@/lib/blog/fetch-news";
 import { generateDailyArticle } from "@/lib/blog/generate-article";
 import { acquireDailyLock, savePost } from "@/lib/blog/store";
+import { submitToIndexNow } from "@/lib/blog/indexnow";
 
 export const runtime = "nodejs";
 export const maxDuration = 180;
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
     await savePost(post);
     revalidatePath("/blog");
     revalidatePath(`/blog/${post.slug}`);
+    await submitToIndexNow([`/blog/${post.slug}`, "/blog"]);
 
     return NextResponse.json({ status: "published", date: today, slug: post.slug }, { status: 200 });
   } catch (error) {

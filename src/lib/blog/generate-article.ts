@@ -61,8 +61,19 @@ VIETATO:
 
 FORMATO: markdown, con un attacco naturale nel primo paragrafo (non ripetere il titolo come intestazione), un paio di sottotitoli con ## se l'articolo è abbastanza lungo, paragrafi scorrevoli. Lunghezza: 600-900 parole. Non includere l'elenco delle fonti nel testo del corpo: verrà mostrato separatamente a partire dal campo "sources".`;
 
+/**
+ * The slug is the headline, and these headlines run long: 51 of the site's 68
+ * URLs pass 100 characters, the longest at 154. Cutting at a word boundary
+ * keeps a URL readable and shareable.
+ *
+ * Only new posts are affected. Published slugs are stored with their post and
+ * never recomputed, which is the point: a live URL that Google has already
+ * indexed costs far more to change than a long one ever cost to keep.
+ */
+const SLUG_MAX_CHARS = 70;
+
 function slugify(title: string): string {
-  return title
+  const full = title
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
@@ -70,6 +81,11 @@ function slugify(title: string): string {
     .trim()
     .replace(/\s+/g, "-")
     .replace(/-+/g, "-");
+
+  if (full.length <= SLUG_MAX_CHARS) return full;
+  const cut = full.slice(0, SLUG_MAX_CHARS);
+  const lastWord = cut.lastIndexOf("-");
+  return (lastWord > 30 ? cut.slice(0, lastWord) : cut).replace(/-+$/, "");
 }
 
 async function uniqueSlug(base: string): Promise<string> {
