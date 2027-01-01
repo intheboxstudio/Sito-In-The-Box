@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { CONTACT } from "@/data/contact";
 import { createStrandField, type Field } from "./cinema/strandField";
-import { Track, piecewise, window4 } from "./cinema/tracks";
+import { Track, window4 } from "./cinema/tracks";
 
 /* tan(30deg / 2): the camera's half-height one unit from the lens. */
 const HALF_H = 0.2679491924;
@@ -23,16 +23,15 @@ const HALF_H = 0.2679491924;
  * A visitor who cannot see the film must still get the whole pitch.
  */
 
-/* Scroll, in story units. One unit is 0.26 of a screen. */
-const UNITS = 18;
-const UNIT_FRACTION = 0.26;
+/* Scroll, in story units. One unit is 0.22 of a screen. */
+const UNITS = 28;
+const UNIT_FRACTION = 0.22;
 
-/* Flat where there is something to read, steep between: the film has to wait
-   for the sentence, or the whole thing feels like a slider. */
-const storyTime = piecewise(
-  [0, 3, 4, 7, 8, 11, 12, 15, 16, 18],
-  [0, 2.4, 4.6, 6.8, 8.6, 10.6, 12.6, 14.6, 16.4, 18],
-);
+/* Story time is scroll, one for one. The holds live in the keyframes
+   themselves, so a beat that should feel slow is given more units rather
+   than a second curve bent on top of the first. Each side-to-side move now
+   spans three units instead of under one: the same distance travelled over
+   nearly four times the scroll. */
 
 const T = {
   /* The bundle sits right, sweeps left, comes back, goes left again and
@@ -45,50 +44,58 @@ const T = {
      whole fan off the side of the screen and leave the visitor a black
      rectangle. Fractions survive any window. */
   originX: new Track([
-    [0, 1.08], [3.4, 1.08], [4.2, -0.06], [7.1, -0.06],
-    [7.9, 1.04], [11.0, 1.04], [11.9, -0.02], [15.0, -0.02],
-    [15.9, 0.5], [18, 0.5],
+    [0, 1.06], [4, 1.06], [7, -0.04], [10.5, -0.04],
+    [13.5, 1.04], [17, 1.04], [20, -0.02], [22.5, -0.02],
+    [25, 0.5], [28, 0.5],
   ]),
   /* Aiming the whole bundle, rather than each strand, keeps the droop term
      meaning "down" however the fan is turned. */
   base: new Track([
-    [0, Math.PI], [3.4, Math.PI], [4.2, 0], [7.1, 0],
-    [7.9, Math.PI], [11.0, Math.PI], [11.9, 0], [15.0, 0],
-    [15.9, Math.PI], [18, Math.PI],
+    [0, Math.PI], [4, Math.PI], [7, 0], [10.5, 0],
+    [13.5, Math.PI], [17, Math.PI], [20, 0], [22.5, 0],
+    [25, Math.PI], [28, Math.PI],
   ]),
-  originY: new Track([[0, 0.41], [7, 0.56], [11, 0.42], [14, 0.53], [18, 0.5]]),
+  /* Near the middle of the frame throughout: an origin pushed up sprays the
+     top half of the bundle straight off the top edge. */
+  originY: new Track([[0, 0.5], [10.5, 0.52], [17, 0.43], [22.5, 0.46], [28, 0.5]]),
+  /* Narrow enough to stay in frame. At 2.1 the outermost strands left the
+     top of the screen, which reads as a crop rather than as a shape. */
   spread: new Track([
-    [0, 2.1], [3, 2.0], [6, 1.15], [8, 0.42], [10, 0.5],
-    [12, 1.75], [14, 2.0], [15.5, 1.2], [18, 0.4],
+    [0, 1.45], [4, 1.4], [8, 1.05], [11, 0.5], [14, 0.55],
+    [17, 1.25], [20, 1.45], [23, 0.95], [25, 0.5], [28, 0.4],
   ]),
   /* A fraction of the half-width, so the bundle covers the same share of any
      screen. Short enough that it stays on its own half: a strand that reaches
      the far side lands on the words, whatever the gradient does. */
   length: new Track([
-    [0, 0.58], [3.4, 0.64], [5.5, 0.84], [9.5, 0.86], [13.5, 0.9], [18, 1.0],
+    [0, 0.56], [4, 0.6], [8, 0.8], [14, 0.82], [20, 0.86], [25, 0.95], [28, 0.95],
   ]),
-  droop: new Track([[0, 0.35], [5, 0.5], [8, 0.15], [11, 0.9], [13, 1.0], [15, 0.3], [18, 0.05]]),
-  curl: new Track([[0, 0.5], [6, 0.35], [9, 0.1], [12, 0.5], [18, 0.2]]),
-  waveAmp: new Track([[0, 0.16], [4, 0.2], [8, 0.09], [11, 0.17], [15, 0.12], [18, 0.06]]),
-  camZ: new Track([[0, 6], [3, 5.9], [5, 5.0], [8, 4.7], [11, 5.4], [14.5, 6.0], [18, 8.2]]),
-  focus: new Track([[0, 6], [5, 5.0], [8, 4.7], [12, 5.6], [18, 7.6]]),
-  dof: new Track([[0, 1.6], [4, 2.4], [8, 1.2], [12, 2.0], [18, 2.6]]),
-  width: new Track([[0, 2.0], [6, 1.8], [9, 1.6], [12, 2.2], [15, 2.6], [18, 3.0]]),
-  alpha: new Track([[0, 1], [16.6, 1], [18, 0.3]]),
-  ring: new Track([[0, 0], [14.2, 0], [15.6, 0.75], [17, 1], [18, 1]]),
+  droop: new Track([[0, 0.3], [7, 0.45], [11, 0.15], [17, 0.62], [20, 0.68], [23, 0.22], [28, 0.05]]),
+  curl: new Track([[0, 0.45], [8, 0.3], [13, 0.1], [18, 0.45], [28, 0.2]]),
+  waveAmp: new Track([[0, 0.15], [6, 0.18], [11, 0.08], [17, 0.15], [23, 0.1], [28, 0.06]]),
+  camZ: new Track([[0, 6], [4, 5.9], [8, 5.2], [12, 4.9], [17, 5.4], [22, 6.0], [25, 7.6], [28, 8.0]]),
+  focus: new Track([[0, 6], [8, 5.2], [12, 4.9], [18, 5.6], [28, 7.4]]),
+  dof: new Track([[0, 1.6], [6, 2.2], [12, 1.2], [18, 2.0], [28, 2.6]]),
+  width: new Track([[0, 2.0], [8, 1.8], [13, 1.6], [18, 2.2], [23, 2.6], [28, 3.0]]),
+  alpha: new Track([[0, 1], [28, 1]]),
+  ring: new Track([[0, 0], [21.5, 0], [23.5, 0.8], [25, 1], [28, 1]]),
   /* A fraction of the half-height, like everything else here. */
-  ringRadius: new Track([[0, 0.08], [15, 0.2], [16.5, 0.46], [18, 0.56]]),
-  twist: new Track([[0, 0], [15.5, 0], [18, 2.2]]),
+  ringRadius: new Track([[0, 0.08], [22, 0.2], [24, 0.46], [25, 0.54], [28, 0.54]]),
+  twist: new Track([[0, 0], [23, 0], [25, 2.0], [28, 2.0]]),
+  /* Keep scrolling past the closed ring and it comes apart, one strand at a
+     time: each has its own moment inside this ramp, so the circle thins and
+     frays away instead of dimming all at once. */
+  shed: new Track([[0, 0], [25.4, 0], [27.5, 1], [28, 1]]),
 };
 
 /* Each moment's window on the scroll, in story units: in from, in to, out
    from, out to. Reading back up reverses them at no extra cost. */
 const MOMENTS: readonly (readonly [number, number, number, number])[] = [
-  [-1, 0, 2.6, 3.4],
-  [3.6, 4.4, 6.6, 7.4],
-  [7.6, 8.4, 10.6, 11.4],
-  [11.6, 12.4, 14.6, 15.4],
-  [15.6, 16.4, 19, 20],
+  [-1, 0, 3.2, 4.4],
+  [6.2, 7.4, 9.8, 11.0],
+  [12.6, 13.8, 16.4, 17.6],
+  [19.0, 20.2, 22.0, 23.2],
+  [24.0, 25.0, 28, 29],
 ];
 
 export default function OpeningAct() {
@@ -150,7 +157,7 @@ export default function OpeningAct() {
       sSm = still.matches ? goal : goal + (sSm - goal) * Math.exp(-dt / 150);
 
       const s = sSm;
-      const tau = storyTime(s);
+      const tau = s;
 
       for (let i = 0; i < cards.length; i += 1) {
         const w = MOMENTS[i];
@@ -202,6 +209,7 @@ export default function OpeningAct() {
           ring: T.ring.at(tau),
           ringRadius: T.ringRadius.at(tau) * hh * (portrait ? 0.8 : 1),
           twist: T.twist.at(tau),
+          shed: T.shed.at(tau),
         },
         still.matches ? 0 : now / 1000,
       );

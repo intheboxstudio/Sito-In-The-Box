@@ -33,6 +33,8 @@ export type FieldUniforms = {
   ring: number;
   ringRadius: number;
   twist: number;
+  /* 0 holds the shape, 1 has let every strand go. */
+  shed: number;
   base: number;
 };
 
@@ -55,6 +57,7 @@ uniform vec2 uOrigin;
 uniform float uSpread, uLength, uDroop, uCurl, uWaveAmp;
 uniform float uReveal, uDensity, uCamZ, uFocus, uDof, uWidth;
 uniform float uRing, uRingRadius, uTwist, uBase;
+uniform float uShed;
 
 out float vX;        // -1..1 across the ribbon
 out float vFade;     // tip fade and reveal
@@ -64,6 +67,14 @@ out float vHot;      // core brightness
 const float HALF_H = 0.2679491924;  // tan(30deg / 2), the camera's half-height at z = 1
 
 /* Where the strand is, as a fraction u of its own length. */
+/* How far this strand has let go. Its own moment inside the ramp comes from
+   a hash of its seeds, so the ring frays in no particular order. Both the
+   position and the fade need it, and they live in different scopes. */
+float shedAmount() {
+  float mine = fract(aSeedA.y * 7.13 + aSeedB.x * 3.77);
+  return clamp((uShed - mine * 0.78) / 0.22, 0.0, 1.0);
+}
+
 vec3 curve(float u) {
   float targetAngle = (aSeedA.x - 0.5) * uSpread;
   float phase = aSeedA.y * 6.2831853;
@@ -104,6 +115,16 @@ vec3 curve(float u) {
              + vec2(0.0, 0.02);
   p = mix(p, ringP, uRing);
 
+  /* Letting go. Each strand picks its own moment from a hash of its seeds,
+     then drifts out of the shape and spins a little loose, so the ring
+     unravels thread by thread instead of dimming as one block. */
+  float shed = shedAmount();
+  vec2 away = p - uOrigin;
+  float awayLen = max(length(away), 1e-4);
+  vec2 awayDir = away / awayLen;
+  p += awayDir * shed * shed * 0.95 * (0.5 + aSeedB.y);
+  p += vec2(-awayDir.y, awayDir.x) * shed * (aSeedB.z - 0.5) * 0.9;
+
   /* A slight azimuth spreads the bundle in depth so it reads as 3D. */
   float az = (aSeedB.z - 0.5) * 1.4;
   float w = uCamZ + az * 0.55 + aSeedA.w * 0.3;
@@ -142,7 +163,7 @@ void main() {
 
   float tipFade = smoothstep(1.0, 0.94, aT) * smoothstep(0.0, 0.02, aT);
   vX = aSide;
-  vFade = tipFade * keep * (1.0 / (1.0 + blur * 0.9));
+  vFade = tipFade * keep * (1.0 / (1.0 + blur * 0.9)) * pow(1.0 - shedAmount(), 1.5);
   vDepth = clamp((w - 4.2) / 4.0, 0.0, 1.0);
   vHot = 0.7 + aSeedB.y * 1.2;
 }`;
@@ -413,6 +434,7 @@ export function createStrandField(
     ring: uni(strandProg, "uRing"),
     ringRadius: uni(strandProg, "uRingRadius"),
     twist: uni(strandProg, "uTwist"),
+    shed: uni(strandProg, "uShed"),
     base: uni(strandProg, "uBase"),
     bodyC: uni(strandProg, "uBody"),
     deepC: uni(strandProg, "uDeep"),
@@ -455,6 +477,7 @@ export function createStrandField(
     gl.uniform1f(S.dpr, dpr);
     gl.uniform1f(S.time, time);
     gl.uniform2f(S.origin, u.originX, u.originY);
+    gl.uniform1f(S.shed, u.shed);
     gl.uniform1f(S.spread, u.spread);
     gl.uniform1f(S.length, u.length);
     gl.uniform1f(S.droop, u.droop);
