@@ -4,6 +4,14 @@ import { getIndex } from "@/lib/blog/store";
 
 const BASE_URL = "https://www.intheboxstudio.it";
 
+/**
+ * Only the posts carry a lastModified, because only they have a real one.
+ * The fixed pages and the service pages used `new Date()`, so every fetch of
+ * the sitemap claimed all eleven of them had changed that very day. A date
+ * that is always "now" is a lie told daily, and a crawler that catches it
+ * stops reading the field for the whole site. No date at all says less, and
+ * what it says is true.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     { path: "", changeFrequency: "weekly" as const, priority: 1 },
@@ -13,14 +21,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/contatti", changeFrequency: "monthly" as const, priority: 0.9 },
   ].map((route) => ({
     url: `${BASE_URL}${route.path}`,
-    lastModified: new Date(),
     changeFrequency: route.changeFrequency,
     priority: route.priority,
   }));
 
   const serviceRoutes = SERVICES.map((service) => ({
     url: `${BASE_URL}/servizi/${service.slug}`,
-    lastModified: new Date(),
     changeFrequency: "monthly" as const,
     priority: 0.9,
   }));
