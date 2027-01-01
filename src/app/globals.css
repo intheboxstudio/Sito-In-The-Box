@@ -805,6 +805,82 @@
     .index__tick, .index__link { transition: none; }
   }
 
+  /* ========================== the assistant's face ======================= */
+
+  /* The bubble sits still in a corner all day, so it has to earn a glance
+     without ever becoming a flashing thing: one ring leaves it every five
+     seconds and dies before it reaches the text, and the robot blinks on its
+     own clock so the two never beat together. Hover speeds nothing up; it
+     only brings the head up and widens the eyes, which is the part that
+     reads as alive. */
+
+  .chat-call { position: relative; isolation: isolate; }
+  .chat-call::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    border-radius: 999px;
+    border: 1px solid var(--color-accent);
+    opacity: 0;
+    animation: chat-ring 5s cubic-bezier(0.16, 0.8, 0.3, 1) infinite;
+  }
+  @keyframes chat-ring {
+    0%   { transform: scale(0.92); opacity: 0; }
+    12%  { opacity: 0.55; }
+    46%  { transform: scale(1.42); opacity: 0; }
+    100% { transform: scale(1.42); opacity: 0; }
+  }
+
+  .bot { overflow: visible; }
+  .bot__head {
+    transform-box: fill-box;
+    transform-origin: 50% 80%;
+    animation: bot-lean 7s ease-in-out infinite;
+  }
+  .bot__eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-blink 6.4s steps(1, end) infinite;
+  }
+  .bot__lamp {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bot-lamp 2.6s ease-in-out infinite;
+  }
+  .bot__mouth { opacity: 0.55; transition: opacity 240ms ease, stroke-width 240ms ease; }
+
+  @keyframes bot-lean {
+    0%, 100% { transform: rotate(-3.5deg) translateY(0); }
+    28%      { transform: rotate(3deg) translateY(-0.3px); }
+    62%      { transform: rotate(-1.5deg) translateY(0.2px); }
+  }
+  @keyframes bot-blink {
+    0%, 92%   { transform: scaleY(1); }
+    94%, 96%  { transform: scaleY(0.12); }
+    98%, 100% { transform: scaleY(1); }
+  }
+  @keyframes bot-lamp {
+    0%, 100% { transform: scale(0.82); opacity: 0.5; }
+    50%      { transform: scale(1.12); opacity: 1; }
+  }
+
+  /* the head comes up and the eyes open when the cursor arrives */
+  .chat-call:hover .bot__head,
+  .chat-call:focus-visible .bot__head { animation-play-state: paused; transform: translateY(-0.6px) rotate(0deg); }
+  .chat-call:hover .bot__eyes,
+  .chat-call:focus-visible .bot__eyes { animation: none; transform: scaleY(1.18); }
+  .chat-call:hover .bot__mouth,
+  .chat-call:focus-visible .bot__mouth { opacity: 1; }
+  .chat-call:hover::before,
+  .chat-call:focus-visible::before { animation-duration: 2.4s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-call::before { animation: none; opacity: 0; }
+    .bot__head, .bot__eyes, .bot__lamp { animation: none; }
+    .bot__mouth { transition: none; }
+  }
+
   /* ======================== the magnetic controls ======================== */
 
   .magnet { display: inline-flex; max-width: 100%; }

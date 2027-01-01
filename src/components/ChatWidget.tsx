@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Bot, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
+import BotMark from "./BotMark";
 import { CONTACT } from "@/data/contact";
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -103,7 +104,7 @@ export default function ChatWidget() {
         >
           <div className="flex items-center justify-between border-b border-rule px-md py-sm">
             <div className="flex items-center gap-xs">
-              <Bot aria-hidden="true" className="h-4 w-4 text-accent" />
+              <BotMark className="h-4 w-4 text-accent" />
               <span className="text-sm font-medium text-ink">Assistente IN THE BOX</span>
             </div>
             <button
@@ -195,12 +196,12 @@ export default function ChatWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? "Chiudi l'assistente" : "Apri l'assistente"}
-        className="panel flex h-14 w-14 items-center justify-center rounded-full text-accent transition-colors duration-200 hover:text-accent-hi active:translate-y-px"
+        className="chat-call panel flex h-14 w-14 items-center justify-center rounded-full text-accent transition-colors duration-200 hover:text-accent-hi active:translate-y-px"
       >
         {open ? (
           <X aria-hidden="true" className="h-5 w-5" />
         ) : (
-          <Bot aria-hidden="true" className="h-6 w-6" />
+          <BotMark className="h-7 w-7" />
         )}
       </button>
     </div>
