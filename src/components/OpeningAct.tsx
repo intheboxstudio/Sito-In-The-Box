@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { CONTACT } from "@/data/contact";
+import Magnetic from "./Magnetic";
 import { createStrandField, type Field } from "./cinema/strandField";
 import { Track, window4 } from "./cinema/tracks";
 
@@ -262,12 +263,16 @@ export default function OpeningAct() {
               Agenti, automazioni e contenuti che lavorano mentre tu non ci sei.
             </p>
             <div className="act__actions mt-xl">
-              <Link href={CONTACT.primaryHref} className="btn">
-                {CONTACT.primaryLabel}
-              </Link>
-              <a href="#servizi" className="btn btn--quiet">
-                Guarda i sistemi in azione
-              </a>
+              <Magnetic>
+                <Link href={CONTACT.primaryHref} className="btn">
+                  {CONTACT.primaryLabel}
+                </Link>
+              </Magnetic>
+              <Magnetic>
+                <a href="#servizi" className="btn btn--quiet">
+                  Guarda i sistemi in azione
+                </a>
+              </Magnetic>
             </div>
           </div>
 
@@ -313,9 +318,11 @@ export default function OpeningAct() {
               non campagna.
             </p>
             <div className="act__actions mt-xl">
-              <Link href={CONTACT.primaryHref} className="btn">
-                {CONTACT.primaryLabel}
-              </Link>
+              <Magnetic>
+                <Link href={CONTACT.primaryHref} className="btn">
+                  {CONTACT.primaryLabel}
+                </Link>
+              </Magnetic>
             </div>
           </div>
         </div>

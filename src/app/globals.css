@@ -207,6 +207,10 @@
     max-width: 100%;
   }
   .act__actions > * { flex: 1 1 auto; text-align: center; }
+  /* the magnet's span is the flex item, so the control inside it has to
+     fill the span or the two pills go back to being sized by their own
+     words, which is what made the row's right edge ragged */
+  .act__actions .magnet > * { flex: 1 1 auto; }
   .act__pair { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
   .act__link {
     display: inline-block;
