@@ -1,4 +1,4 @@
-import Hero from "@/components/Hero";
+import OpeningAct from "@/components/OpeningAct";
 import Services from "@/components/Services";
 import Projects from "@/components/Projects";
 import Process from "@/components/Process";
@@ -11,7 +11,7 @@ export const revalidate = 300;
 export default function Home() {
   return (
     <main id="main">
-      <Hero />
+      <OpeningAct />
       <Services />
       <Projects />
       <Process />

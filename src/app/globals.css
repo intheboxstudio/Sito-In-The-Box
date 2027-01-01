@@ -160,6 +160,169 @@
   .hero .em { font-style: italic; color: var(--color-accent); }
   .hero .lead { max-width: 46ch; }
 
+  /* ======================== the opening act ========================
+
+     Scrolling plays the studio's own chain. The stage is sticky and the
+     strands are one WebGL field; the words on top are ordinary HTML.
+
+     Without `.js` the act is not a stage at all: it is five sections down
+     the page, each one readable on its own. The sticky height, the absolute
+     placement and the canvas all arrive with scripting, never before it,
+     because the pitch must survive a browser that runs none.
+  */
+
+  .act { position: relative; }
+  .act__stage { position: relative; }
+  .act__canvas { display: none; }
+  .act__moments { position: relative; }
+
+  .act__moment {
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    padding-block: var(--space-3xl);
+  }
+  .act__moment h1 {
+    max-width: 15ch;
+    font-size: clamp(2.75rem, 5.6vw + 0.25rem, 6.25rem);
+    line-height: 0.95;
+    letter-spacing: -0.028em;
+  }
+  .act__moment h2 {
+    max-width: 16ch;
+    font-size: clamp(2rem, 3.6vw + 0.5rem, 3.9rem);
+    line-height: 1.02;
+    letter-spacing: -0.024em;
+  }
+  .act__moment p { max-width: 46ch; }
+  .act__moment .lead { max-width: 46ch; }
+  .act__em { font-style: italic; color: var(--color-accent); }
+
+  .act__actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center; }
+  .act__pair { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
+  .act__link {
+    display: inline-block;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-rule);
+    text-underline-offset: 4px;
+    transition: color 200ms var(--ease-out);
+  }
+  .act__link:hover { color: var(--color-accent); }
+
+  .js .act {
+    /* 18 story units at 0.26 of a screen each, plus the screen the stage
+       occupies while the last moment holds. */
+    height: calc(18 * 0.26 * 100svh + 100svh);
+  }
+  .js .act__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--color-base);
+  }
+  .js .act__canvas {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .js .act__moments {
+    position: absolute;
+    inset: 0;
+    display: block;
+    z-index: var(--z-raised);
+  }
+  .js .act__moment {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: min(44ch, 46vw);
+    padding-block: 0;
+    padding-inline: 0;
+    margin-inline: 0;
+    will-change: opacity, transform;
+  }
+
+  /* The subject moves across the stage, so the words move against it: no
+     moment sits where the one before it sat. */
+  .js .act__moment--hero   { left: max(var(--gutter), calc(50vw - var(--container) / 2)); }
+  .js .act__moment--left   { left: max(var(--gutter), calc(50vw - var(--container) / 2)); }
+  .js .act__moment--right  { right: max(var(--gutter), calc(50vw - var(--container) / 2)); text-align: right; align-items: flex-end; }
+  .js .act__moment--right .act__link { text-align: right; }
+  .js .act__moment--centre {
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: min(52ch, 86vw);
+    align-items: center;
+    text-align: center;
+  }
+  .js .act__moment--centre .act__actions { justify-content: center; }
+
+
+  .js .act__moment::before {
+    content: "";
+    position: absolute;
+    inset-block: -8vh;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .js .act__moment--hero::before,
+  .js .act__moment--left::before {
+    left: -60vw;
+    right: -10%;
+    background: linear-gradient(to right,
+      var(--color-base) 0%,
+      color-mix(in oklab, var(--color-base) 88%, transparent) 58%,
+      transparent 100%);
+  }
+  .js .act__moment--right::before {
+    right: -60vw;
+    left: -10%;
+    background: linear-gradient(to left,
+      var(--color-base) 0%,
+      color-mix(in oklab, var(--color-base) 88%, transparent) 58%,
+      transparent 100%);
+  }
+  .js .act__moment--centre::before {
+    left: -16%;
+    right: -16%;
+    background: radial-gradient(ellipse at center,
+      color-mix(in oklab, var(--color-base) 90%, transparent) 0%,
+      color-mix(in oklab, var(--color-base) 62%, transparent) 48%,
+      transparent 76%);
+  }
+
+  @media (max-width: 52rem) {
+    .js .act { height: calc(18 * 0.3 * 100svh + 100svh); }
+    .js .act__moment,
+    .js .act__moment--centre {
+      left: var(--gutter);
+      right: var(--gutter);
+      width: auto;
+      transform: none;
+      inset-block: auto 0;
+      height: auto;
+      padding-bottom: calc(var(--space-3xl) + env(safe-area-inset-bottom));
+      text-align: left;
+      align-items: flex-start;
+    }
+    .js .act__moment--right { text-align: left; align-items: flex-start; }
+    .js .act__moment--centre .act__actions { justify-content: flex-start; }
+    .js .act__moment h1 { font-size: clamp(2.3rem, 9vw, 3.4rem); }
+    .js .act__moment h2 { font-size: clamp(1.9rem, 7.4vw, 2.8rem); }
+    .js .act__moment p { max-width: 42ch; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .js .act__moment { transition: none; }
+  }
+
   /* ============================ the circuit ============================ */
 
   .flow {
