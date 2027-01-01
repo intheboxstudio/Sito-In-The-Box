@@ -23,9 +23,9 @@ const HALF_H = 0.2679491924;
  * A visitor who cannot see the film must still get the whole pitch.
  */
 
-/* Scroll, in story units. One unit is 0.22 of a screen. */
+/* Scroll, in story units. How tall a unit is belongs to the stylesheet: the
+   story is stretched over whatever scroll the section actually has. */
 const UNITS = 28;
-const UNIT_FRACTION = 0.22;
 
 /* Story time is scroll, one for one. The holds live in the keyframes
    themselves, so a beat that should feel slow is given more units rather
@@ -78,14 +78,16 @@ const T = {
   dof: new Track([[0, 1.6], [6, 2.2], [12, 1.2], [18, 2.0], [28, 2.6]]),
   width: new Track([[0, 2.0], [8, 1.8], [13, 1.6], [18, 2.2], [23, 2.6], [28, 3.0]]),
   alpha: new Track([[0, 1], [28, 1]]),
-  ring: new Track([[0, 0], [21.5, 0], [23.5, 0.8], [25, 1], [28, 1]]),
+  ring: new Track([[0, 0], [21, 0], [23, 0.85], [24.6, 1], [28, 1]]),
   /* A fraction of the half-height, like everything else here. */
-  ringRadius: new Track([[0, 0.08], [22, 0.2], [24, 0.46], [25, 0.54], [28, 0.54]]),
-  twist: new Track([[0, 0], [23, 0], [25, 2.0], [28, 2.0]]),
+  ringRadius: new Track([[0, 0.08], [21.5, 0.2], [23.5, 0.46], [24.6, 0.54], [28, 0.54]]),
+  twist: new Track([[0, 0], [22.5, 0], [24.6, 2.0], [28, 2.0]]),
   /* Keep scrolling past the closed ring and it comes apart, one strand at a
      time: each has its own moment inside this ramp, so the circle thins and
-     frays away instead of dimming all at once. */
-  shed: new Track([[0, 0], [25.4, 0], [27.5, 1], [28, 1]]),
+     frays away instead of dimming all at once. The ring closes a unit and a
+     half earlier than it used to so this has nearly three units to play in:
+     on a phone that is the difference between a fray and a flicker. */
+  shed: new Track([[0, 0], [25, 0], [27.8, 1], [28, 1]]),
 };
 
 /* Each moment's window on the scroll, in story units: in from, in to, out
@@ -128,9 +130,20 @@ export default function OpeningAct() {
     let sSm = 0;
     let visible = true;
 
+    /* The scroll the story is stretched over, in pixels: the section's own
+       height less the screen the stage holds while it is stuck. Measuring it
+       instead of counting screens is what makes a phone behave. The section
+       is tall in `svh`, the viewport with the address bar showing, while
+       `innerHeight` is the viewport once it has slid away — some 12% more.
+       Counting screens therefore ran the story short by about three units
+       and the ring was carried off the top before it could come apart. */
+    const stage = cv.parentElement as HTMLElement;
+    let span = 1;
+
     const size = () => {
       const r = cv.getBoundingClientRect();
       field?.resize(r.width, r.height, window.devicePixelRatio || 1);
+      span = Math.max(1, el.offsetHeight - stage.offsetHeight);
     };
     size();
 
@@ -148,9 +161,8 @@ export default function OpeningAct() {
       last = now;
       if (!visible) return;
 
-      const unit = window.innerHeight * UNIT_FRACTION;
       const top = el.getBoundingClientRect().top;
-      const goal = Math.max(0, Math.min(UNITS, -top / unit));
+      const goal = Math.max(0, Math.min(UNITS, (-top / span) * UNITS));
 
       /* An exponential follow, so the picture glides instead of snapping to
          the wheel. Under reduced motion it tracks the scroll exactly. */
@@ -207,7 +219,12 @@ export default function OpeningAct() {
           alpha: T.alpha.at(tau),
           base: T.base.at(tau),
           ring: T.ring.at(tau),
-          ringRadius: T.ringRadius.at(tau) * hh * (portrait ? 0.8 : 1),
+          /* The ring is measured against the short side of the screen. On a
+             laptop that is the height; on a phone it is the width, and
+             measuring it against the height there drew a circle wider than
+             the glass, so the visitor saw two arcs leaving the frame rather
+             than a loop closing. */
+          ringRadius: T.ringRadius.at(tau) * (portrait ? hw * 1.3 : hh),
           twist: T.twist.at(tau),
           shed: T.shed.at(tau),
         },

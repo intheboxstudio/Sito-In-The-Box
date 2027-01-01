@@ -219,10 +219,10 @@
   .act__link:hover { color: var(--color-accent); }
 
   .js .act {
-    /* 18 story units at 0.26 of a screen each, plus the screen the stage
-       occupies while the last moment holds. */
-    /* UNITS x UNIT_FRACTION from OpeningAct.tsx. These two numbers
-       must stay equal to the ones in the component. */
+    /* The scroll the act is given, plus the screen the stage holds while it
+       is stuck. This height alone decides how long the story takes: the
+       component measures what is here and stretches its 28 units over it,
+       so the two can no longer fall out of step. */
     height: calc(28 * 0.22 * 100svh + 100svh);
   }
   .js .act__stage {
@@ -309,9 +309,7 @@
   }
 
   @media (max-width: 52rem) {
-    /* The same 28 x 0.22. It read 0.3 here while the component counted
-       0.26, so on a phone the act ran out of story before it ran out
-       of page and the last screens held a finished picture. */
+    /* A phone gets the same scroll as a laptop. */
     .js .act { height: calc(28 * 0.22 * 100svh + 100svh); }
     .js .act__moment,
     .js .act__moment--centre {
@@ -766,7 +764,10 @@
     .machine__canvas.is-swapping { opacity: 1; }
   }
   @media (min-width: 64rem) {
-    .machine { max-width: 17rem; aspect-ratio: 5 / 4; }
+    /* As wide as the column will allow: the panel is where the work is
+       shown, and at 17rem the detail inside it was being asked to carry
+       more than it could at that size. */
+    .machine { max-width: 24rem; aspect-ratio: 16 / 11; max-height: 30svh; }
   }
 
   /* the index beside it: the service being read is marked, not decorated */

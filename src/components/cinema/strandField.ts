@@ -122,8 +122,13 @@ vec3 curve(float u) {
   vec2 away = p - uOrigin;
   float awayLen = max(length(away), 1e-4);
   vec2 awayDir = away / awayLen;
-  p += awayDir * shed * shed * 0.95 * (0.5 + aSeedB.y);
-  p += vec2(-awayDir.y, awayDir.x) * shed * (aSeedB.z - 0.5) * 0.9;
+  /* How far a freed strand travels is measured against the ring it left,
+     not in fixed world units: on a phone the ring is a third of the size
+     it is on a laptop, and a fixed drift threw every strand clean off the
+     screen before the circle had finished coming apart. */
+  float fling = mix(0.95, uRingRadius * 0.82, uRing);
+  p += awayDir * shed * shed * fling * (0.5 + aSeedB.y);
+  p += vec2(-awayDir.y, awayDir.x) * shed * (aSeedB.z - 0.5) * fling * 0.95;
 
   /* A slight azimuth spreads the bundle in depth so it reads as 3D. */
   float az = (aSeedB.z - 0.5) * 1.4;
